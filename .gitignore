@@ -1,0 +1,27 @@
+# Local credentials and settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+.sonar/
+.scannerwork/
+.tirion/
+.omega/
+# Dependencies and build/test artifacts
+node_modules/
+dist/
+build/
+coverage/
+.playwright/
+playwright-report/
+test-results/
+*.log
+runs/
+checkpoints/
+artifacts/
+.cache/
+.DS_Store
