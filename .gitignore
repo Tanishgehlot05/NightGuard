@@ -6,7 +6,8 @@
 *.key
 *.p12
 *.pfx
-.npmrc
+.npmrc.*
+!.npmrc
 .sonar/
 .scannerwork/
 .tirion/
@@ -25,3 +26,7 @@ checkpoints/
 artifacts/
 .cache/
 .DS_Store
+
+# Project-local package caches (keep dependencies on Data drive)
+.pnpm-store/
+.npm-cache/
