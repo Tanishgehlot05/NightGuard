@@ -1,0 +1,38 @@
+[
+  {
+    "id": "retry-after-lost-receipt",
+    "description": "A paid checkout was repeated after the response was lost. The same account and request key must identify one sale.",
+    "resolution": "Return the original receipt before charging or decrementing stock again.",
+    "steps": [
+      {"method":"POST","path":"/orders","body":{"account":"ada","sku":"lamp","quantity":1,"requestId":"repeat-sale"},"status":201,"expect":{"status":"paid"}},
+      {"method":"POST","path":"/orders","body":{"account":"ada","sku":"lamp","quantity":1,"requestId":"repeat-sale"},"status":201,"expect":{"status":"paid"}},
+      {"method":"GET","path":"/orders?account=ada&requestId=repeat-sale","status":200,"expect":{"count":1}}
+    ]
+  },
+  {
+    "id":"cancel-bundle",
+    "description":"A customer cancelled three notebooks. The initial forty units must all be available again.",
+    "resolution":"Restore the entire purchased quantity exactly once.",
+    "steps":[
+      {"method":"POST","path":"/orders","body":{"account":"lin","sku":"book","quantity":3,"requestId":"bundle"},"status":201},
+      {"method":"POST","path":"/cancel","body":{"account":"lin","requestId":"bundle"},"status":200,"expect":{"status":"cancelled"}},
+      {"method":"GET","path":"/products/book","status":200,"expect":{"stock":40}}
+    ]
+  },
+  {
+    "id":"payment-outage",
+    "description":"A temporary payment outage should be retryable and leave no partial order.",
+    "resolution":"Signal 503 until the dependency recovers; allow a retry of the same request.",
+    "steps":[
+      {"method":"POST","path":"/orders","body":{"account":"lin","sku":"pin","quantity":1,"requestId":"payment","payment":"timeout"},"status":503,"expect":{"error":"payment unavailable"}},
+      {"method":"GET","path":"/orders?account=lin&requestId=payment","status":200,"expect":{"count":0}},
+      {"method":"POST","path":"/orders","body":{"account":"lin","sku":"pin","quantity":1,"requestId":"payment"},"status":201,"expect":{"status":"paid"}}
+    ]
+  },
+  {
+    "id":"purchase-limit",
+    "description":"Bulk purchases above five units are forbidden even if stock is available.",
+    "resolution":"Enforce the same quantity limit for quotations and checkout.",
+    "steps":[{"method":"POST","path":"/quote","body":{"sku":"pin","quantity":6},"status":400}]
+  }
+]

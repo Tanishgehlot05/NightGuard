@@ -1,0 +1,12 @@
+{
+  "name": "nightguard-shop",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18.0" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "regressions": "node --test checks/*.test.mjs"
+  },
+  "optionalDependencies": { "pg": "8.16.3" }
+}

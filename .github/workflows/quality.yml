@@ -1,0 +1,49 @@
+name: Release checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+      - uses: pnpm/action-setup@v4
+      - name: Install
+        run: |
+          if test -f pnpm-lock.yaml; then pnpm install --frozen-lockfile; else pnpm install --lockfile-only && pnpm install --frozen-lockfile; fi
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: docker build -t nightguard-node:local -f infrastructure/docker/Dockerfile .
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm coverage
+      - name: Exercise real worker recovery and console on the synthetic target
+        run: |
+          export PG_PASSWORD=$(openssl rand -hex 32)
+          export NIGHTGUARD_KEY=$(openssl rand -hex 32)
+          pnpm demo:seed
+          docker compose up -d --wait journal
+          pnpm recovery:test
+          pnpm exec playwright install chromium
+          pnpm api &
+          pnpm --filter @nightguard/web start &
+          curl --silent --show-error --fail --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/ -o /dev/null
+          pnpm e2e
+      - name: Scan and wait for the unchanged Cloud gate
+        if: vars.SONAR_CI == 'enabled'
+        uses: SonarSource/sonarqube-scan-action@v7
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: -Dsonar.qualitygate.wait=true

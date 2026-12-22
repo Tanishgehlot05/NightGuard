@@ -1,0 +1,11 @@
+repository: artifacts/shop
+stable: stable
+candidate: candidate
+checks: [replay, compatibility, resilience]
+attempts: 0
+parallel: 2
+hours: 0
+image: nightguard-node:local
+entry: server.mjs
+# Paths below are operator-approved, relative to the pinned target.
+editable: []

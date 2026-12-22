@@ -1,0 +1,11 @@
+# Quality evidence
+
+[Project](https://sonarcloud.io/summary/overall?id=Tanishgehlot05_NightGuard&branch=main) was recorded as using automatic analysis during setup. Confirm the event gate assignment with the organizers and leave it intact. See PROGRESS.md for the exact previously checked revision. Its gate does not cover working-tree changes.
+
+For CI coverage, generate a scoped scan token in SonarQube Cloud and add it in GitHub Settings → Secrets and variables → Actions → Secrets as SONAR_TOKEN. Prepare the workflow first. Switch off automatic analysis only when switching to CI analysis (not the gate), set the Actions variable SONAR_CI to `enabled`, and run Release checks on main. Confirm the checked SHA, gate and LCOV import in Cloud. The workflow does not represent an inactive scanner as a passed gate. The built-in test command is separate from LCOV; generic test-execution XML import is pending.
+
+Target: set TARGET_SONAR_PROJECT and TARGET_SONAR_BRANCH for the matching repository and candidate, with a read token as SONAR_TOKEN in the worker environment if required. Never reuse the NightGuard project for another repository. The adapter checks latest branch revision, queries by analysisId and rechecks the analysis identity. NONE, stale, missing or inaccessible data cannot pass. Branch analysis depends on project support; a PR-only result is not silently substituted.
+
+For an explicitly authorized review, inspect the private patch and verified SHA first. Push that exact local commit yourself to `nightguard/<run-id>-<attempt>` on the target only with permission. The candidate ref must be an existing branch on that remote. Use `pnpm review <run-id> <attempt>` to reconcile, or append `--create=<full-proposal-sha>` to explicitly authorize creating a draft. Rerun without the create option after branch analysis. No merge operation exists.
+
+Sources: [Actions](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/ci-based-analysis/github-actions-for-sonarcloud), [JS/TS coverage](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/test-coverage/javascript-typescript-test-coverage), [gate status](https://api-docs.sonarsource.com/content/cloud/v1/openapi/apiqualitygates/api_qualitygates_project_status).

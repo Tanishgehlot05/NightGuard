@@ -30,3 +30,7 @@ artifacts/
 # Project-local package caches (keep dependencies on Data drive)
 .pnpm-store/
 .npm-cache/
+.next/
+*.tsbuildinfo
+nightguard.local.yaml
+submission/

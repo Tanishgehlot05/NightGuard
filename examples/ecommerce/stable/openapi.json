@@ -1,0 +1,42 @@
+{
+  "openapi": "3.0.3",
+  "info": {"title":"Night Market","version":"1.0.0"},
+  "paths": {
+    "/health": {"get":{"responses":{"200":{"description":"Store is available"}}}},
+    "/products": {"get":{"responses":{"200":{"description":"Synthetic catalogue and current stock"}}}},
+    "/products/{sku}": {"get":{"parameters":[{"in":"path","name":"sku","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"Inventory record"},"404":{"description":"Unknown product"}}}},
+    "/accounts": {
+      "get":{"responses":{"200":{"description":"Account names"}}},
+      "post":{"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Account"}}}},"responses":{"201":{"description":"Account created"},"400":{"description":"Invalid or duplicate name"}}}
+    },
+    "/cart": {
+      "get":{"parameters":[{"$ref":"#/components/parameters/Account"}],"responses":{"200":{"description":"Current single-line cart"}}},
+      "post":{"requestBody":{"required":true,"content":{"application/json":{"schema":{"allOf":[{"$ref":"#/components/schemas/Account"},{"$ref":"#/components/schemas/Item"}]}}}},"responses":{"200":{"description":"Cart replaced"}}}
+    },
+    "/quote": {"post":{"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Item"}}}},"responses":{"200":{"description":"Total in cents"},"400":{"description":"Invalid selection"}}}},
+    "/orders": {
+      "get":{"parameters":[{"$ref":"#/components/parameters/Account"},{"in":"query","name":"requestId","schema":{"type":"string"}}],"responses":{"200":{"description":"Count and receipts"}}},
+      "post": {
+        "description":"Buy the cart or send sku and quantity directly. Reuse requestId to retry after a lost receipt.",
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Purchase"}}}},
+        "responses": {
+          "201": {"description":"Paid receipt","content":{"application/json":{"schema":{
+            "type":"object","required":["id","status","totalCents"],
+            "properties":{"id":{"type":"string"},"status":{"type":"string"},"totalCents":{"type":"integer"}}
+          }}}},
+          "400":{"description":"Invalid order"},"503":{"description":"Payment unavailable; retry later"}
+        }
+      }
+    },
+    "/cancel":{"post":{"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/OrderKey"}}}},"responses":{"200":{"description":"Cancelled and inventory restored"},"404":{"description":"Unknown request"}}}}
+  },
+  "components": {
+    "parameters":{"Account":{"in":"query","name":"account","required":true,"schema":{"type":"string"}}},
+    "schemas": {
+      "Account":{"type":"object","required":["account"],"properties":{"account":{"type":"string","pattern":"^[a-z][a-z0-9-]{0,39}$"}}},
+      "Item":{"type":"object","required":["sku","quantity"],"properties":{"sku":{"type":"string"},"quantity":{"type":"integer","minimum":1,"maximum":5},"coupon":{"type":"string","enum":["NIGHT10"],"description":"10% off at or above 5000 cents"}}},
+      "OrderKey":{"allOf":[{"$ref":"#/components/schemas/Account"},{"type":"object","required":["requestId"],"properties":{"requestId":{"type":"string","pattern":"^[a-z][a-z0-9-]{0,39}$"}}}]},
+      "Purchase":{"allOf":[{"$ref":"#/components/schemas/OrderKey"},{"type":"object","properties":{"sku":{"type":"string"},"quantity":{"type":"integer","minimum":1,"maximum":5},"coupon":{"type":"string","enum":["NIGHT10"]},"payment":{"type":"string","enum":["timeout"],"description":"Synthetic outage switch"}}}]}
+    }
+  }
+}

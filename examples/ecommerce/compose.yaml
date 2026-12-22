@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: shop
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: ${SHOP_PASSWORD:?Set a fresh disposable alphanumeric SHOP_PASSWORD}
+    volumes:
+      - shop-data:/var/lib/postgresql/data
+    networks: [private]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U shop -d shop]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  shop:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      SHOP_CONTAINER: '1'
+      SHOP_DATABASE_URL: postgres://shop:${SHOP_PASSWORD}@db:5432/shop
+    ports: ['127.0.0.1:3000:3000']
+    networks: [private]
+    mem_limit: 256m
+    cpus: 1
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+networks:
+  private:
+    internal: true
+volumes:
+  shop-data:
