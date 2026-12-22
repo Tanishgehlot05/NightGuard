@@ -5,7 +5,7 @@ import { mkdir, writeFile, rename, realpath, stat } from 'node:fs/promises';
 import { dirname,resolve } from 'node:path';
 import type {Operator} from './config.js';
 
-export const digest=(data:unknown)=>createHash('sha256').update(JSON.stringify(data,(_key,value)=>value && typeof value==='object' && !Array.isArray(value) ? Object.fromEntries(Object.keys(value).sort().map(key=>[key,value[key]])) : value)).digest('hex');
+export const digest=(data:unknown)=>createHash('sha256').update(JSON.stringify(data,(_key,value)=>value && typeof value==='object' && !Array.isArray(value) ? Object.fromEntries(Object.keys(value).sort((a,b)=>a<b?-1:Number(a>b)).map(key=>[key,value[key]])) : value)).digest('hex');
 export const exec=promisify(execFile);
 export const cleanEnv={PATH:process.env.PATH,LANG:'C',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_TERMINAL_PROMPT:'0'};
 export async function git(cwd:string,...args:string[]) {

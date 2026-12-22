@@ -8,7 +8,7 @@ import {html} from '../../packages/report.js';
 import {buildId} from '../../packages/build.js';
 import {file} from '../../packages/journal.js';
 
-process.umask(0o022);
+// Keep the operator’s umask. Private artifacts use explicit file modes.
 const build=await buildId();
 const policy=settings();
 const root=await authorize(policy);

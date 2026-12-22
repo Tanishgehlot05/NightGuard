@@ -4,7 +4,7 @@ import {resolve} from 'node:path';
 const cwd=resolve('artifacts/shop');
 if(existsSync(cwd)) throw Error('Shop already exists; refusing overwrite');
 mkdirSync(cwd,{recursive:true});
-const git=(...args)=>execFileSync('git',['-c','core.hooksPath=/dev/null','-c','user.name=NightGuard fixtures','-c','user.email=fixtures@example.invalid',...args],{cwd,stdio:'inherit'});
+const git=(...args)=>execFileSync('/usr/bin/git',['-c','core.hooksPath=/dev/null','-c','user.name=NightGuard fixtures','-c','user.email=fixtures@example.invalid',...args],{cwd,stdio:'inherit'});
 const copy=()=>cpSync('examples/ecommerce',cwd,{recursive:true,filter:path=>!/(?:^|\/)(?:node_modules|stable|\.dockerignore|checks|\.git|\.env)(?:\/|$)/.test(path)});
 git('init','-b','stable');
 copy();
