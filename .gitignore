@@ -34,3 +34,6 @@ artifacts/
 *.tsbuildinfo
 nightguard.local.yaml
 submission/
+
+# Host-specific storage mapping
+compose.override.yaml

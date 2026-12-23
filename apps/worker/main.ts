@@ -1,3 +1,4 @@
+import {Cooldown,hold,resumeClock,uncertainRepair} from '../../packages/cooldown.js';
 import {setTimeout as pause} from 'node:timers/promises';
 import {database,enqueue,fresh,Journal,now,policyId,type Run} from '../../packages/journal.js';
 import {defaults,settings,validate} from '../../packages/config.js';
@@ -21,7 +22,8 @@ async function execute(r:Run){
     return;
   }
   r.build=build;
-  const interrupted=r.status==='RUNNING';
+  const interrupted=r.status==='RUNNING'||!!r.wait;
+  resumeClock(r);
   r.started??=now();
   r.end??=Date.parse(r.started)+r.config.hours*3600000;
   r.status='RUNNING';
@@ -37,9 +39,17 @@ async function execute(r:Run){
     const start=new Date(Math.min(r.end,Date.now()+15*60000)).toISOString();
     const next=r.end>Date.now()?fresh({...r.config,attempts:0,start},policy,r):undefined;
     await journal.save('shift','COMPLETED',null,next);
-  }catch{
+  }catch(error){
     await cleanup(r.id).catch(()=>undefined);
-    const uncertain=r.events.some(e=>e.status==='RUNNING' && e.task.startsWith('repair-') && !r.completed[e.task]);
+    if(error instanceof Cooldown){
+      hold(r,error);
+      const due=new Date(error.until).toISOString();
+      const pending=r.events.findLast(e=>e.task.startsWith('repair-')&&e.status==='RUNNING'&&!r.completed[e.task]);
+      await journal.save(pending?.task??'subscription','QUOTA_STOP',due);
+      console.log(JSON.stringify({id:r.id,status:r.status,reason:error.reason,due}));
+      return;
+    }
+    const uncertain=uncertainRepair(r);
     r.status=uncertain?'ESCALATED':++r.retry<=2?'RETRYING':'FAILED';
     await journal.save('shift',r.status,r.status==='RETRYING'?new Date(Date.now()+30000*r.retry).toISOString():null);
   }
@@ -53,7 +63,7 @@ async function tick(id?:string){
       await tx`select state from shifts where due<=now() order by due limit 1`;
     if(!row) return false;
     const run:Run=row.state;
-    if(run.events.some(e=>e.status==='RUNNING' && e.task.startsWith('repair-') && !run.completed[e.task])){
+    if(uncertainRepair(run)){
       run.status='ESCALATED';
       await new Journal(db,run).save('uncertain-worker','ESCALATED',null);
       return true;

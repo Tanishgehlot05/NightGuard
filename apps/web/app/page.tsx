@@ -61,6 +61,7 @@ export default function Page(){
   }
   return <div className="shell"><aside>{brand}<p>{repo?.name??'Connecting…'}</p><nav>{tabs.map(name=><button aria-current={tab===name?'page':undefined} key={name} onClick={()=>open(name)}>{name}</button>)}</nav><button onClick={()=>{connect('');update([]);select('');setRepo(undefined);show(false);signal(false);fail('');}}>Disconnect</button></aside>
     <main><header className="row"><div><small><Radio size={14}/> {live?'Event stream':'Polling'} · {run?.status??'No shift'}</small><h1>{tab}</h1></div><button className="primary" disabled={!repo} onClick={()=>show(true)}><Plus size={16}/> Start night shift</button></header>
+    {run?.wait&&<p role="status">Waiting for {run.wait.reason} availability. Automatic retry at {new Date(run.wait.until).toLocaleString()}.</p>}
     {error&&<p role="alert">{error}</p>}{run&&<select aria-label="Shift" value={run.id} onChange={e=>select(e.target.value)}>{runs.map(item=><option value={item.id} key={item.id}>{time(item.created)} · {item.config.candidate} · {item.status}</option>)}</select>}
     {view()}{repo&&modal&&<Shift repo={repo} close={()=>show(false)} create={create}/>}</main></div>;
 }

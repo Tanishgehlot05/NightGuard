@@ -23,3 +23,12 @@ it('charges abandoned reservations and records only actual usage',async()=>{
    expect(await balance(dir)).toMatchObject({requests:1,reserved:3,input:5,output:1});
  }finally{vi.unstubAllEnvs();await rm(dir,{recursive:true});}
 });
+it('releases a confirmed zero-work quota refusal without charging another repair',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'ng-zero-'));
+ vi.stubEnv('NIGHTGUARD_REQUEST_LIMIT','6');
+ try{
+  const call=await reserve(6,dir);
+  await expect(call.failed({stdout:JSON.stringify({exit_code:1,error:'usage_limit_reached',model_steps:0,usage:{turn:{input_tokens:0,output_tokens:0}}})})).rejects.toThrow('subscription');
+  expect((await balance(dir)).reserved).toBe(0);
+ }finally{vi.unstubAllEnvs();await rm(dir,{recursive:true});}
+});

@@ -1,3 +1,4 @@
+import {quotaError} from './cooldown.js';
 import {reserve,route,repairLimit} from './subscription.js';
 import {cp,readFile,writeFile,mkdir,chmod,lstat} from 'node:fs/promises';
 import {dirname,resolve} from 'node:path';
@@ -41,9 +42,9 @@ export async function repair(root:string,base:string,sha:string,permit:string[],
   const finish=(status:string,exit:number|null,files:string[]=[]):Attempt=>({id,path,status,files,exit,started,ended:new Date().toISOString(),instructions});
   try{
     const record=await reserve(repairLimit);
-    const response=await exec('tirion',args,{cwd:work,timeout:500000,maxBuffer:8000000,env:{PATH:process.env.PATH,HOME:process.env.HOME,NIGHTGUARD_CHILD:'1'}});
+    const response=await exec('tirion',args,{cwd:work,timeout:500000,maxBuffer:8000000,env:{PATH:process.env.PATH,HOME:process.env.HOME,NIGHTGUARD_CHILD:'1'}}).catch(record.failed);
     if(!await record(response.stdout)) return finish('INVALID_OUTPUT',0);
-  }catch(e){return finish('WORKER_FAILED',e && typeof e==='object' && 'code' in e && typeof e.code==='number'?e.code:null);}
+  }catch(e){const limit=quotaError(e);if(limit)throw limit;return finish('WORKER_FAILED',e && typeof e==='object' && 'code' in e && typeof e.code==='number'?e.code:null);}
   const files=(await git(work,'diff','--no-ext-diff','--name-only','HEAD')).split('\n').filter(Boolean);
   const extra=await git(work,'ls-files','--others');
   if(extra || !allowed(files,permit)) return finish('REJECTED',0);

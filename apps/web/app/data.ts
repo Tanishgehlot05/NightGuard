@@ -18,6 +18,7 @@ export interface Config {
 export interface Repository { attempts:number; parallel:number; advisors:boolean; budget:{model:string;reserved:number;limit:number;requests:number;input:number;output:number;cached:number}; checks: string[]; name: string; refs: string[]; repair: boolean; sonar: boolean }
 export interface Execution { time: string; task: string; status: string; attempt: number }
 export interface Run {
+  wait?:{until:number;reason:string};
   id: string;
   status: string;
   created: string;

@@ -10,6 +10,7 @@ export interface Event {time:string;task:string;status:string;attempt:number;che
 export interface Run {
   id:string; created:string; config:Options; status:string; events:Event[];
   results:Record<string,unknown>; report?:string; checkpoint?:Checkpoint;
+  wait?:{since:number;until:number;reason:'subscription'|'budget'};
   build?:string; policy:string; version:number; chain:string; end?:number; retry:number;
   completed:Record<string,string>; image?:string; started?:string;
   operations?:Record<string,{id:string;fingerprint:string;target?:string;artifact:string;checksum:string}>;
@@ -19,7 +20,7 @@ export function policyId(p:Operator){
 }
 export function publicRun(run:Run){
   const {id,created,config,status,events,results,report,chain}=run;
-  return {id,created,config,status,events,results,report,chain,operations:run.operations,build:run.build};
+  return {id,created,config,status,events,results,report,chain,wait:run.wait,operations:run.operations,build:run.build};
 }
 export const now=()=>new Date().toISOString();
 export function fresh(config:Options,p:Operator,parent?:Run):Run {

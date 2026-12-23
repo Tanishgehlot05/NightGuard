@@ -1,4 +1,5 @@
 import {AgentWorkflowRunner,OmegaRuntime,ToolRegistry,ProviderRegistry,agentStep,chatCompletionsModel,defineWorkflow,inputStep,outputStep,tool,toolStep} from '@future-agi/omega-core';
+import {quotaError,type Cooldown} from './cooldown.js';
 import {subscriptionFetch,model as subscriptionModel} from './subscription.js';
 import {z} from 'zod';
 import type {Journal} from './journal.js';
@@ -17,7 +18,12 @@ export async function coordinate(journal:Journal,tasks:Task[]){
     {id:'prioritizer',name:'Release planner',model,tools:[],instructions:'Choose which investigation should run first. Answer only stable or candidate. Favor stable if the change surface is large.'},
     {id:'reviewer',name:'Independent risk reviewer',model,tools:[],instructions:'From the counts of failures and warnings choose an escalation route. Answer only engineering, product, or quality. You do not approve a release.'}
   ]:[];
-  if(model) providers.register(chatCompletionsModel({id:model,model,baseUrl:'https://tirion.invalid/v1',fetch:subscriptionFetch}));
+  let waiting:Cooldown|undefined;
+  async function guarded<T>(call:()=>Promise<T>){
+    if(waiting)throw waiting;
+    try{return await call();}catch(error){waiting=waiting??quotaError(error);throw waiting??error;}
+  }
+  if(model) providers.register(chatCompletionsModel({id:model,model,baseUrl:'https://tirion.invalid/v1',fetch:(url,init)=>guarded(()=>subscriptionFetch(url,init))}));
   const steps:Array<ReturnType<typeof inputStep>|ReturnType<typeof agentStep>|ReturnType<typeof toolStep>|ReturnType<typeof outputStep>>=[inputStep()];
   for(const task of tasks){
     const name=task.id.replaceAll('-','_');
@@ -29,7 +35,7 @@ export async function coordinate(journal:Journal,tasks:Task[]){
     tools.register(tool({name,description:`Run NightGuard ${name} with the pinned shift inputs`,inputSchema:{type:'object'},execute:async(args):Promise<Record<string,string|number|boolean>>=>{
       if(task.enabled && !task.enabled()) return {applicable:false};
       await journal.operation(task.id,async()=>{
-        const output=await task.execute();
+        const output=await guarded(task.execute);
         if(!advisor) return output;
         const choice=z.object({choice:z.string()}).parse(args).choice.trim().toLowerCase();
         const accepted=name==='plan'?z.enum(['stable','candidate']):z.enum(['engineering','quality','product']);
@@ -53,6 +59,7 @@ export async function coordinate(journal:Journal,tasks:Task[]){
     await journal.save(`omega:${r.checkpoint.superstep}`,'CHECKPOINTED');
   }});
   const input={input:{shift:r.id}};
-  const result=r.checkpoint?await runner.resume(workflow,input,{checkpoint:r.checkpoint}):await runner.run(workflow,input);
+  const result=await guarded(()=>r.checkpoint?runner.resume(workflow,input,{checkpoint:r.checkpoint}):runner.run(workflow,input));
+  if(waiting)throw waiting;
   if(result.status!=='succeeded') throw Error('Incomplete Omega workflow: '+result.status);
 }
