@@ -9,7 +9,8 @@ import {html,nightMarkdown} from '../../packages/report.js';
 import {modelUsageReport} from '../../packages/subscription.js';
 import {buildId} from '../../packages/build.js';
 import {file} from '../../packages/journal.js';
-import {batchProbes,explorationCapacity,explorationInterval,requiredBatches} from '../../packages/exploration.js';
+import {statfs} from 'node:fs/promises';
+import {batchProbes,explorationCapacity,explorationInterval,requiredBatches,verificationFailureCanContinue} from '../../packages/exploration.js';
 
 // Keep the operator’s umask. Private artifacts use explicit file modes.
 const build=await buildId();
@@ -82,7 +83,7 @@ async function execute(r:Run){
     await journal.save('shift','COMPLETED',null,next);
     await updateNight(r,journal,next?.config.start);
   }catch(error){
-    await cleanup(r.id).catch(()=>undefined);
+    const clean=await cleanup(r.id).then(()=>true,()=>false);
     if(error instanceof DeadlineReached||deadlineReached(r)){await expire(r,journal);return;}
     if(error instanceof Cooldown){
       hold(r,error);
@@ -94,7 +95,22 @@ async function execute(r:Run){
     }
     const uncertain=uncertainRepair(r);
     r.status=uncertain?'ESCALATED':++r.retry<=2?'RETRYING':'FAILED';
-    await journal.save('shift',r.status,r.status==='RETRYING'?new Date(nextRetry(r,Date.now()+30000*r.retry)).toISOString():null);
+    let next:Run|undefined;
+    if(!uncertain&&clean&&verificationFailureCanContinue(r)&&policy.exploration&&batchProbes(policy.probes,policy.exploration.batchSize,r.explorationBatch!+1).length){
+      const disk=await statfs('/');
+      if(disk.bavail*disk.bsize>=800000000){
+        const intel=r.results.intelligence as {stable:string;candidate:string};
+        const start=new Date(Math.min(r.end!,Date.now()+explorationInterval)).toISOString();
+        next=fresh({...r.config,stable:intel.stable,candidate:intel.candidate,start},policy,r);next.explorationBatch=r.explorationBatch!+1;
+      }
+    }
+    if(r.status==='FAILED'||r.status==='ESCALATED'){
+      const stage=r.events.findLast(e=>e.status==='FAILED'&&e.task!=='shift')?.task??'workflow';
+      r.report=['# NightGuard · INCOMPLETE VERIFICATION',`Run ${r.id} · ${r.created}`,`Status: ${r.status}; last failed stage: ${stage}.`, 'No failed or unverified proposal was promoted.',next?'Next independent exploration batch scheduled; previous candidate retained.':'No further batch scheduled; full duration not established.','See summary.json and events.jsonl for actual partial evidence.'].join('\n');
+      await file(r.id,'report.html',html(r.report));
+    }
+    await journal.save('shift',r.status,r.status==='RETRYING'?new Date(nextRetry(r,Date.now()+30000*r.retry)).toISOString():null,next);
+    if(r.status==='FAILED'||r.status==='ESCALATED')await updateNight(r,journal,next?.config.start);
   }
   console.log(JSON.stringify({id:r.id,status:r.status,time:now()}));
 }

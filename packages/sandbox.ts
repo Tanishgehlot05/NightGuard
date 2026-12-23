@@ -20,6 +20,24 @@ export async function cleanup(id:string){
   const ids=await docker(['ps','-aq','--filter',`label=nightguard.run=${id}`]);
   if(ids) await docker(['rm','-f',...ids.split('\n')]);
 }
+// Docker attach deliberately returns the container's nonzero exit status. Preserve
+// normal test failures as evidence; never misclassify a daemon failure or OOM.
+export function attachedResult(output:string,error:unknown,state:{Status:string;OOMKilled:boolean;Error:string;ExitCode:number}){
+  if(state.Status!=='exited'||state.OOMKilled||state.Error||!Number.isInteger(state.ExitCode))throw Error('Invalid test environment');
+  if(error!==undefined){
+    const failure=error as {code?:unknown;stdout?:unknown};
+    if(typeof failure.code!=='number'||failure.code===0||failure.code!==state.ExitCode||typeof failure.stdout!=='string')throw error;
+    output=failure.stdout.trim();
+  }
+  return {output,code:state.ExitCode};
+}
+export function testFailureEvidence(output:string,code:number){
+  const lines=output.split('\n').map(line=>line.trim());
+  const failures=lines.filter(line=>/^not ok\b/.test(line)).slice(0,5);
+  const diagnostics=lines.filter(line=>/^# Upstream: (Test number|Expected:|Actual:)/.test(line)||/^(?:error|expected|actual|operator):/.test(line)).slice(0,6).map(line=>line.replace('# Upstream: ',''));
+  return [...failures,...diagnostics].join(' ').slice(0,400)||`Test suite exited ${code}`;
+}
+class ProbeResultError extends Error {}
 export class Sandbox {
   constructor(readonly id:string,readonly image:string,readonly entry:string,readonly config:Options){}
   private async run<T>(path:string,command:string[],fn:(container:string)=>Promise<T>){
@@ -30,10 +48,13 @@ export class Sandbox {
   }
   private async once(path:string,command:string[],timeout:number){
     return this.run(path,command,async id=>{
-      const output=await docker(['start','-a',id],timeout);
+      let output='',failure:unknown;
+      try{output=await docker(['start','-a',id],timeout);}catch(error){
+        if(!error||typeof error!=='object'||!('code' in error)||typeof error.code!=='number')throw error;
+        failure=error;
+      }
       const state=JSON.parse(await docker(['inspect','-f','{{json .State}}',id]));
-      if(state.Status!=='exited' || state.OOMKilled || state.Error) throw Error('Invalid test environment');
-      return {output,code:state.ExitCode};
+      return attachedResult(output,failure,state);
     });
   }
   async mutation(path:string,files:string[]){
@@ -47,21 +68,25 @@ export class Sandbox {
     return {count,findings};
   }
   async discover(path:string,base:string,probes:Probe[]){
-    const findings:Finding[]=[];
+    const findings:Finding[]=[];let inputs=0,attemptedInputs=0;
     for(const p of probes){
       const run=async(dir:string,probe:Probe=p)=>{
         const out=await this.once(dir,['--input-type=module','-e',script,'--',JSON.stringify(probe)],30000);
-        if(out.code!==0)throw Error('Probe execution failed');
-        const values=JSON.parse(out.output);
-        if(!Array.isArray(values))throw Error('Invalid probe output');
+        if(out.code!==0)throw new ProbeResultError('Probe process exited '+out.code);
+        let values:unknown;try{values=JSON.parse(out.output);}catch{throw new ProbeResultError('Invalid probe JSON');}
+        if(!Array.isArray(values)||values.length!==probe.max-probe.min+1)throw new ProbeResultError('Incomplete probe output');
         return values;
       };
       const reference=referenceProbe(p);
       const expected=await run(base,reference);
       if(compare(p,expected,await run(base,reference)).length)throw Error('Unstable reference');
-      findings.push(...compare(p,expected,await run(path)));
+      attemptedInputs+=p.max-p.min+1;
+      try{findings.push(...compare(p,expected,await run(path)));inputs+=p.max-p.min+1;}
+      catch(error){if(!(error instanceof ProbeResultError))throw error;
+        findings.push({source:'Differential',severity:'error',title:p.name+' probe failed',evidence:JSON.stringify({file:p.file,probe:p.name,args:[p.min,...p.args],error:error.message,repairFiles:p.repairFiles}).slice(0,450)});
+      }
     }
-    return {findings,inputs:probes.reduce((n,p)=>n+p.max-p.min+1,0)};
+    return {findings,inputs,attemptedInputs};
   }
   async testSuite(path:string){
     const suite=(await readdir(`${path}/tests`)).filter(name=>/\.test\.[cm]?js$/.test(name)).sort().map(name=>`tests/${name}`);
@@ -72,13 +97,7 @@ export class Sandbox {
   async investigate(path:string,baseline:string){
     const test=await this.testSuite(path);
     const tests=test.passed;
-    const lines=test.output.split('\n');
-    const failures=lines.filter(line=>line.startsWith('not ok')).slice(0,4);
-    const diagnostics=lines.map(line=>line.trim())
-      .filter(line=>/^# Upstream: (Test number|Expected:|Actual:)/.test(line))
-      .slice(0,6).map(line=>line.replace('# Upstream: ',''));
-    const findings:Finding[]=tests?[]:[{source:'node:test',title:'Node suite failed or empty',severity:'error',
-      evidence:[...failures,...diagnostics].join(' ').slice(0,400)||`Test suite exited ${test.code}`}];
+    const findings:Finding[]=tests?[]:[{source:'node:test',title:'Node suite failed or empty',severity:'error',evidence:testFailureEvidence(test.output,test.code)}];
     const latencies:number[]=[];
     if(this.config.checks.includes('replay')||this.config.checks.includes('resilience')){
       const incidents=JSON.parse(await readFile(`${baseline}/incidents.json`,'utf8'));

@@ -14,6 +14,7 @@ import {batchProbes} from './exploration.js';
 import {findingProbe} from './discovery.js';
 import {issueBacklog,prioritizeProbes} from './issue-backlog.js';
 import {canReserveRepair,repairLimit} from './subscription.js';
+import {Cooldown} from './cooldown.js';
 
 type Evidence=Awaited<ReturnType<Sandbox['investigate']>>;
 type Intel={stable:string;candidate:string;files:string[];quality:Quality};
@@ -82,7 +83,7 @@ export async function workflow(j:Journal,p:Operator,root:string){
     }},
     {id:'issue-backlog',enabled:()=>!!p.issuesRepo,execute:()=>issueBacklog(p.issuesRepo,p.probes.map(probe=>probe.name))},
     {id:'plan',execute:async()=>{
-      const [prior]=await j.db`select state->>'id' as id,state->'results'->'diagnosis'->'errors' as errors from shifts where state->>'status'='COMPLETED' and state->>'policy'=${r.policy} and state->'results'->'intelligence'->>'candidate'=${intel().candidate} order by updated desc limit 1`;
+      const [prior]=await j.db`select state->>'id' as id,state->'results'->'diagnosis'->'errors' as errors from shifts where state->>'chain'=${r.chain} and state->>'status'='COMPLETED' and state->>'policy'=${r.policy} and state->'results'->'intelligence'->>'candidate'=${intel().candidate} order by updated desc limit 1`;
       return {checks:c.checks,testsPreserved:await baselineTests(),targets:targets(),previous:prior,choice:prior?.errors?'candidate':'stable',qualityIssues:intel().quality.issues?.length};
     }},
     {id:'environment',execute:async()=>{await materialize();return {image:r.image,stable:intel().stable,candidate:intel().candidate};}},
@@ -107,11 +108,20 @@ export async function workflow(j:Journal,p:Operator,root:string){
       if(r.explorationBatch!==undefined){
         if(!await canReserveRepair(repairLimit))return {status:'DEFERRED_BUDGET'};
       }
-      const findings=verify(i-1)?.findings.length?verify(i-1)!.findings:r.explorationBatch===undefined?diagnosis().findings:novel.slice(0,1);
+      // Retry the same selected scope; verification diagnostics are feedback, not new permission.
+      const previousSelection=attempt(i-1)?.selectedFindings;
+      const findings=previousSelection?.length?previousSelection:r.explorationBatch===undefined?diagnosis().findings:novel.slice(0,1);
       const mapped=probes.filter(probe=>findings.some(f=>findingProbe(f)===probe.name)).flatMap(probe=>probe.repairFiles??[]);
       const permitted=p.editable.filter(x=>intel().files.includes(x)||mapped.includes(x));
       if(!permitted.length){await j.save(`repair-${i}`,'ESCALATED');return {status:'ESCALATED',selectedFindings:findings};}
-      const proposal=await repair(root,target,intel().candidate,permitted,findings,feedback,r.created,r.id);
+      let proposal:Attempt;
+      try{proposal=await repair(root,target,intel().candidate,permitted,findings,feedback,r.created,r.id);}
+      catch(error){
+        // No fallback beyond authorized routes. A model limit must not prevent
+        // deterministic numerical exploration in subsequent batches.
+        if(r.explorationBatch!==undefined&&error instanceof Cooldown&&error.reason!=='network')return {status:'DEFERRED_LIMIT',reason:error.reason,until:error.until};
+        throw error;
+      }
       if(proposal.status!=='PROPOSED') await j.save(`repair-${i}`,'ESCALATED');
       return {...proposal,selectedFindings:findings,path:`artifacts/${proposal.id}/proposal`};
     }});
@@ -121,6 +131,10 @@ export async function workflow(j:Journal,p:Operator,root:string){
       const path=dir+`/check-${i}-${randomUUID()}`;
       await snapshot(root,sha,path);
       const checked=await env.investigate(path,base);
+      if(!checked.tests){
+        await j.save(`review-${i}`,'REJECTED');
+        return {status:'REJECTED',sha,quality:{gate:'UNAVAILABLE'},findings:checked.findings,reasons:checked.findings.map(f=>`${f.title}: ${f.evidence}`),functionalFix:false,remainingKnown:diagnosis().findings.filter(f=>!(patch.selectedFindings??[]).some(selected=>findingKey(selected)===findingKey(f))).length,tests:false,latencies:checked.latencies};
+      }
       const findings=[...checked.findings,...await compare(path),...latency(checked)];
       if(c.checks.includes('differential')) findings.push(...(await env.discover(path,base,probes)).findings);
       if(c.checks.includes('mutation')) findings.push(...(await mutation(path)).findings);

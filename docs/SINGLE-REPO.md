@@ -70,3 +70,9 @@ NIGHTGUARD_GEMINI_REQUEST_LIMIT=12
 ```
 
 A quota error holds the affected provider until its reported reset (or a conservative retry time when unavailable). A separate authorized provider can take the next eligible request while the first is held. The next request uses GPT again when its cooldown expires. The local request cap is not a billing cap; no billing change is made by NightGuard. Authentication errors, safety denials and general failures are not fallback triggers. Network failures use checkpointed network waiting. A repair retried on a fallback provider starts in a separate clean disposable worktree. The handover records routing decisions, model, token usage, and reported cooldowns.
+
+### Rejected patches and batch failures
+
+A candidate with failed ordinary tests is recorded as a rejected proposal, not a crashed worker. It is not promoted, and a further allowed attempt receives the failure evidence within the original editable scope. Invalid candidate probe output is a finding, not a successful comparison; invalid reference output, unsafe or broken Docker infrastructure, and policy/integrity failures cannot be reported as passing. If a verification step still fails after bounded retries with the original baseline intact, recurring exploration can record that incomplete batch and schedule a new independent batch against the unmodified candidate while the fixed window remains. The cumulative report includes failed batches; incomplete comparisons are not credited as completed. A fresh chain does not reuse prior findings or proposals as planning context.
+
+If both authorized model routes report a usage limit during exploration, defer repair, record the provider hold and keep testing different ranges in later batches. Only real successful model responses are reported as model work. Network loss still holds the affected operation without moving the fixed wall-clock deadline.
