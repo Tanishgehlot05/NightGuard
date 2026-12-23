@@ -1,0 +1,9 @@
+[
+  {
+    "time": "2026-12-23T13:03:33.881Z",
+    "task": "shift",
+    "status": "RECOVERED",
+    "attempt": 1,
+    "checkpoint": "workflow_checkpoint_92d63dd2-928b-4817-ba5c-f75fb6154311"
+  }
+]

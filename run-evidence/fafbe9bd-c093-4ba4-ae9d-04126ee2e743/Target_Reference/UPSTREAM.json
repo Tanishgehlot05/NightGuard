@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/simple-statistics/simple-statistics",
+  "revision": "bfd6fa3680b27dd83c0a1beb4fc17aa1298f421f",
+  "original_source": "Unmodified projected source",
+  "adapter": "Operator-authored mathematical invariants",
+  "upstream_test_modules": 78,
+  "excluded_test_modules": [
+    "permutation_test.test.js",
+    "reservoir_sample.test.js",
+    "sample.test.js",
+    "sample_with_replacement.test.js",
+    "shuffle.test.js"
+  ],
+  "reason": "External random-js development dependency not included in the offline image"
+}

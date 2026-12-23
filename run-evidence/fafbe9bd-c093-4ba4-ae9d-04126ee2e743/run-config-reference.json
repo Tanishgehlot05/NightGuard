@@ -1,0 +1,110 @@
+{
+  "repository": "<AUTHORIZED_TARGET_CHECKOUT>",
+  "stable": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b",
+  "candidate": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b",
+  "checks": [
+    "unit",
+    "differential"
+  ],
+  "image": "nightguard-node:local",
+  "entry": "unused.mjs",
+  "attempts": 2,
+  "parallel": 1,
+  "hours": 0,
+  "issuesRepo": "simple-statistics/simple-statistics",
+  "editable": [
+    "src/harmonic_mean.js",
+    "src/standard_deviation.js",
+    "src/sample_correlation.js",
+    "src/linear_regression.js",
+    "src/sample_skewness.js",
+    "src/sample_kurtosis.js",
+    "src/probit.js",
+    "src/normal_distribution.js"
+  ],
+  "exploration": {
+    "batchSize": 200
+  },
+  "probes": [
+    {
+      "file": "src/nightguard_statistics_adapter.mjs",
+      "name": "harmonicMean",
+      "referenceName": "expectedHarmonicMean",
+      "min": 0,
+      "max": 9999,
+      "repairFiles": [
+        "src/harmonic_mean.js"
+      ]
+    },
+    {
+      "file": "src/nightguard_statistics_adapter.mjs",
+      "name": "standardDeviation",
+      "referenceName": "expectedStandardDeviation",
+      "min": 0,
+      "max": 9999,
+      "repairFiles": [
+        "src/standard_deviation.js"
+      ]
+    },
+    {
+      "file": "src/nightguard_statistics_adapter.mjs",
+      "name": "sampleCorrelation",
+      "referenceName": "expectedSampleCorrelation",
+      "min": 0,
+      "max": 9999,
+      "repairFiles": [
+        "src/sample_correlation.js"
+      ]
+    },
+    {
+      "file": "src/nightguard_statistics_adapter.mjs",
+      "name": "linearRegression",
+      "referenceName": "expectedLinearRegression",
+      "min": 0,
+      "max": 9999,
+      "repairFiles": [
+        "src/linear_regression.js"
+      ]
+    },
+    {
+      "file": "src/nightguard_statistics_adapter.mjs",
+      "name": "sampleSkewness",
+      "referenceName": "expectedSampleSkewness",
+      "min": 0,
+      "max": 9999,
+      "repairFiles": [
+        "src/sample_skewness.js"
+      ]
+    },
+    {
+      "file": "src/nightguard_statistics_adapter.mjs",
+      "name": "sampleKurtosis",
+      "referenceName": "expectedSampleKurtosis",
+      "min": 0,
+      "max": 9999,
+      "repairFiles": [
+        "src/sample_kurtosis.js"
+      ]
+    },
+    {
+      "file": "src/nightguard_statistics_adapter.mjs",
+      "name": "probit",
+      "referenceName": "expectedProbit",
+      "min": 0,
+      "max": 9999,
+      "repairFiles": [
+        "src/probit.js"
+      ]
+    },
+    {
+      "file": "src/nightguard_statistics_adapter.mjs",
+      "name": "normalDistribution",
+      "referenceName": "expectedNormalDistribution",
+      "min": 0,
+      "max": 9999,
+      "repairFiles": [
+        "src/normal_distribution.js"
+      ]
+    }
+  ]
+}

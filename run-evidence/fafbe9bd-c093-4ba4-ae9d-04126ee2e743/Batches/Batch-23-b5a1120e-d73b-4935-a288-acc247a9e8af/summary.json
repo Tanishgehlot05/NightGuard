@@ -1,0 +1,29 @@
+{
+  "id": "b5a1120e-d73b-4935-a288-acc247a9e8af",
+  "created": "2026-12-23T14:10:20.683Z",
+  "config": {
+    "hours": 6,
+    "start": "2026-12-23T14:19:05.380Z",
+    "checks": [
+      "unit",
+      "differential"
+    ],
+    "stable": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b",
+    "attempts": 2,
+    "parallel": 1,
+    "candidate": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b"
+  },
+  "status": "WINDOW_ENDED",
+  "events": [
+    {
+      "time": "2026-12-23T14:19:05.539Z",
+      "task": "shift",
+      "status": "DEADLINE_REACHED",
+      "attempt": 0
+    }
+  ],
+  "results": {},
+  "chain": "fafbe9bd-c093-4ba4-ae9d-04126ee2e743",
+  "explorationBatch": 22,
+  "build": "f7e3695cbc3c7ca6be36507d8b50bb702dbaacfbb9e730cef523ba77b5db72c6"
+}

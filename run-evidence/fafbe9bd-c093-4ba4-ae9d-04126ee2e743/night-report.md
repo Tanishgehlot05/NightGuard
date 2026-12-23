@@ -1,0 +1,271 @@
+# NightGuard · Numerical exploration handover
+
+Chain: fafbe9bd-c093-4ba4-ae9d-04126ee2e743
+Start: 2026-12-23T08:19:05.380Z
+Last recorded: 2026-12-23T14:19:05.539Z
+Completed batches: 22 · actual comparisons: 35200
+Fixed monitoring window elapsed; incomplete work was not counted as completed.
+
+## Batch results
+- Batch 1 · COMPLETED · 1600 comparisons · 7 differing functions · 1 proposals · gate OK · run fafbe9bd-c093-4ba4-ae9d-04126ee2e743
+- Batch 2 · COMPLETED · 1600 comparisons · 7 differing functions · 2 proposals · gate OK · run ecdef780-450b-4791-8cf6-913723a019a6
+- Batch 3 · COMPLETED · 1600 comparisons · 7 differing functions · 2 proposals · gate OK · run 9e684a47-7a16-466f-8838-d3b99f70498e
+- Batch 4 · COMPLETED · 1600 comparisons · 7 differing functions · 2 proposals · gate OK · run 6976ffc3-ee82-4bc9-b1c1-f15543abc844
+- Batch 5 · COMPLETED · 1600 comparisons · 6 differing functions · 0 proposals · gate OK · run 787df485-8b1d-42e0-89d8-c95a591c9c11
+- Batch 6 · COMPLETED · 1600 comparisons · 7 differing functions · 0 proposals · gate OK · run 323af01e-2956-427a-86f9-45f50252d783
+- Batch 7 · COMPLETED · 1600 comparisons · 7 differing functions · 0 proposals · gate OK · run 19872e6b-abbd-480a-a473-de1f14fcccd3
+- Batch 8 · COMPLETED · 1600 comparisons · 7 differing functions · 0 proposals · gate OK · run 78d4030a-db8b-4b33-93ed-7a8a5345b3d9
+- Batch 9 · COMPLETED · 1600 comparisons · 7 differing functions · 0 proposals · gate OK · run f71dc9c2-4c13-4006-8657-8ba99ccf30b1
+- Batch 10 · COMPLETED · 1600 comparisons · 6 differing functions · 0 proposals · gate OK · run 36f0ca8f-11c0-4031-a3e2-06ffd077a0ff
+- Batch 11 · COMPLETED · 1600 comparisons · 8 differing functions · 0 proposals · gate OK · run eb519ecb-4445-4c1b-9016-67eab18af86c
+- Batch 12 · COMPLETED · 1600 comparisons · 8 differing functions · 0 proposals · gate OK · run 1fb7b507-7473-4b70-9e5a-a689958d9185
+- Batch 13 · COMPLETED · 1600 comparisons · 8 differing functions · 0 proposals · gate OK · run 961294e7-2b39-4c9b-bcd1-40093f2b5e1d
+- Batch 14 · COMPLETED · 1600 comparisons · 8 differing functions · 0 proposals · gate OK · run 89608788-6b84-4893-ace8-ace464a2966f
+- Batch 15 · COMPLETED · 1600 comparisons · 7 differing functions · 0 proposals · gate OK · run 59a76a67-1bdc-4bd9-a398-343351172d5b
+- Batch 16 · COMPLETED · 1600 comparisons · 8 differing functions · 0 proposals · gate OK · run b5f512b7-6773-430f-ad23-2bf9ced78d76
+- Batch 17 · COMPLETED · 1600 comparisons · 8 differing functions · 0 proposals · gate OK · run 2bc0257d-918e-4553-a3a8-91b2cd696313
+- Batch 18 · COMPLETED · 1600 comparisons · 8 differing functions · 0 proposals · gate OK · run 6549c252-e160-4c3d-9522-bdc077158c9b
+- Batch 19 · COMPLETED · 1600 comparisons · 8 differing functions · 0 proposals · gate OK · run 2539d0c6-da72-4f56-8dfd-594f30ad5a6f
+- Batch 20 · COMPLETED · 1600 comparisons · 7 differing functions · 0 proposals · gate OK · run eec9d5bf-b3f3-417a-9a58-d7c8759e72d1
+- Batch 21 · COMPLETED · 1600 comparisons · 8 differing functions · 0 proposals · gate OK · run ab1dd470-2c7e-43a3-ab45-38602f05ac53
+- Batch 22 · COMPLETED · 1600 comparisons · 8 differing functions · 0 proposals · gate OK · run a37af112-3b05-4c23-92ed-a5521fb5827d
+- Batch 23 · WINDOW_ENDED · 0 comparisons · 0 differing functions · 0 proposals · gate NOT EVALUATED · run b5a1120e-d73b-4935-a288-acc247a9e8af
+
+## Reported issues matching test domains
+- #920: harmonicMean returns 0 for very small values (reciprocal overflow) (matched configured test domains; not automatically confirmed)
+- #919: sampleSkewness/sampleKurtosis return NaN at large scale (matched configured test domains; not automatically confirmed)
+- #918: normalDistribution cumulative returns exactly 0/1 in tails; pdf returns 0 for large sd (matched configured test domains; not automatically confirmed)
+- #917: sampleCorrelation and linearRegression return NaN at large scale (intermediate overflow) (matched configured test domains; not automatically confirmed)
+- #916: standardDeviation returns Infinity whenever variance overflows, even when sd is representable (matched configured test domains; not automatically confirmed)
+- #914: probit returns -Infinity for p  = 2.8e-17 (and is discontinuous with probit(0)) (matched configured test domains; not automatically confirmed)
+
+## Findings
+- Batch 1: harmonicMean differs on 13 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"harmonicMean","args": 0 ,"expected":"1e-320","actual":"actual=0; expected=1e-320; equal inputs=1e-320, n=2","repairFiles": "src/harmonic mean.js" }
+- Batch 1: standardDeviation differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 104 ,"expected":"1e+154","actual":"actual=Infinity; expected=1e+154; symmetric scale=1e+154","repairFiles": "src/standard deviation.js" }
+- Batch 1: sampleCorrelation differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 104 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1e+154","repairFiles": "src/sample correlation.js" }
+- Batch 1: linearRegression differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 104 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1e+154","repairFiles": "src/linear regression.js" }
+- Batch 1: sampleSkewness differs on 147 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 53 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1e+103","repairFiles": "src/sample skewness.js" }
+- Batch 1: sampleKurtosis differs on 173 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 27 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1e+77","repairFiles": "src/sample kurtosis.js" }
+- Batch 1: probit differs on 184 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 16 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=9.999999999999999e-18","repairFiles": "src/probit.js" }
+- Batch 2: harmonicMean differs on 13 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"harmonicMean","args": 250 ,"expected":"1.025e-320","actual":"actual=0; expected=1.025e-320; equal inputs=1.025e-320, n=14","repairFiles": "src/harmonic mean.js" }
+- Batch 2: standardDeviation differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 200 ,"expected":"1e+250","actual":"actual=Infinity; expected=1e+250; symmetric scale=1e+250","repairFiles": "src/standard deviation.js" }
+- Batch 2: sampleCorrelation differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 200 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1e+250","repairFiles": "src/sample correlation.js" }
+- Batch 2: linearRegression differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 200 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1e+250","repairFiles": "src/linear regression.js" }
+- Batch 2: sampleSkewness differs on 147 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 200 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1e+250","repairFiles": "src/sample skewness.js" }
+- Batch 2: sampleKurtosis differs on 173 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 200 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1e+250","repairFiles": "src/sample kurtosis.js" }
+- Batch 2: probit differs on 184 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 200 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=1e-201","repairFiles": "src/probit.js" }
+- Batch 3: harmonicMean differs on 13 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"harmonicMean","args": 500 ,"expected":"1.05e-320","actual":"actual=0; expected=1.05e-320; equal inputs=1.05e-320, n=9","repairFiles": "src/harmonic mean.js" }
+- Batch 3: standardDeviation differs on 100 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 400 ,"expected":"1.0249999999999999e+200","actual":"actual=Infinity; expected=1.0249999999999999e+200; symmetric scale=1.0249999999999999e+200","repairFiles": "src/standard deviation.js" }
+- Batch 3: sampleCorrelation differs on 100 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 400 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1.0249999999999999e+200","repairFiles": "src/sample correlation.js" }
+- Batch 3: linearRegression differs on 100 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 400 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1.0249999999999999e+200","repairFiles": "src/linear regression.js" }
+- Batch 3: sampleSkewness differs on 147 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 400 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1.0249999999999999e+200","repairFiles": "src/sample skewness.js" }
+- Batch 3: sampleKurtosis differs on 173 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 400 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1.0249999999999999e+200","repairFiles": "src/sample kurtosis.js" }
+- Batch 3: probit differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 400 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=1.0099999999999999e-101","repairFiles": "src/probit.js" }
+- Batch 4: harmonicMean differs on 13 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"harmonicMean","args": 750 ,"expected":"1.075e-320","actual":"actual=0; expected=1.075e-320; equal inputs=1.075e-320, n=4","repairFiles": "src/harmonic mean.js" }
+- Batch 4: standardDeviation differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 604 ,"expected":"1.0500000000000001e+154","actual":"actual=Infinity; expected=1.0500000000000001e+154; symmetric scale=1.0500000000000001e+154","repairFiles": "src/standard deviation.js" }
+- Batch 4: sampleCorrelation differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 604 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1.0500000000000001e+154","repairFiles": "src/sample correlation.js" }
+- Batch 4: linearRegression differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 604 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1.0500000000000001e+154","repairFiles": "src/linear regression.js" }
+- Batch 4: sampleSkewness differs on 150 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 600 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1.05e+150","repairFiles": "src/sample skewness.js" }
+- Batch 4: sampleKurtosis differs on 173 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 600 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1.05e+150","repairFiles": "src/sample kurtosis.js" }
+- Batch 4: probit differs on 184 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 616 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=1.02e-17","repairFiles": "src/probit.js" }
+- Batch 5: standardDeviation differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 854 ,"expected":"1.075e+154","actual":"actual=Infinity; expected=1.075e+154; symmetric scale=1.075e+154","repairFiles": "src/standard deviation.js" }
+- Batch 5: sampleCorrelation differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 854 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1.075e+154","repairFiles": "src/sample correlation.js" }
+- Batch 5: linearRegression differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 854 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1.075e+154","repairFiles": "src/linear regression.js" }
+- Batch 5: sampleSkewness differs on 197 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 803 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1.075e+103","repairFiles": "src/sample skewness.js" }
+- Batch 5: sampleKurtosis differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 800 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1.075e+100","repairFiles": "src/sample kurtosis.js" }
+- Batch 5: probit differs on 184 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 800 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=1.02e-201","repairFiles": "src/probit.js" }
+- Batch 6: harmonicMean differs on 13 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"harmonicMean","args": 1000 ,"expected":"1.1e-320","actual":"actual=0; expected=1.1e-320; equal inputs=1.1e-320, n=16","repairFiles": "src/harmonic mean.js" }
+- Batch 6: standardDeviation differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 1104 ,"expected":"1.1e+154","actual":"actual=Infinity; expected=1.1e+154; symmetric scale=1.1e+154","repairFiles": "src/standard deviation.js" }
+- Batch 6: sampleCorrelation differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 1104 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1.1e+154","repairFiles": "src/sample correlation.js" }
+- Batch 6: linearRegression differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 1104 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1.1e+154","repairFiles": "src/linear regression.js" }
+- Batch 6: sampleSkewness differs on 147 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 1053 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1.1000000000000002e+103","repairFiles": "src/sample skewness.js" }
+- Batch 6: sampleKurtosis differs on 173 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 1027 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1.1e+77","repairFiles": "src/sample kurtosis.js" }
+- Batch 6: probit differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 1000 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=1.03e-101","repairFiles": "src/probit.js" }
+- Batch 7: harmonicMean differs on 13 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"harmonicMean","args": 1250 ,"expected":"1.125e-320","actual":"actual=0; expected=1.125e-320; equal inputs=1.125e-320, n=11","repairFiles": "src/harmonic mean.js" }
+- Batch 7: standardDeviation differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 1200 ,"expected":"1.1e+250","actual":"actual=Infinity; expected=1.1e+250; symmetric scale=1.1e+250","repairFiles": "src/standard deviation.js" }
+- Batch 7: sampleCorrelation differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 1200 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1.1e+250","repairFiles": "src/sample correlation.js" }
+- Batch 7: linearRegression differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 1200 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1.1e+250","repairFiles": "src/linear regression.js" }
+- Batch 7: sampleSkewness differs on 147 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 1200 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1.1e+250","repairFiles": "src/sample skewness.js" }
+- Batch 7: sampleKurtosis differs on 173 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 1200 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1.1e+250","repairFiles": "src/sample kurtosis.js" }
+- Batch 7: probit differs on 184 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 1216 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=1.04e-17","repairFiles": "src/probit.js" }
+- Batch 8: harmonicMean differs on 13 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"harmonicMean","args": 1500 ,"expected":"1.15e-320","actual":"actual=0; expected=1.15e-320; equal inputs=1.15e-320, n=6","repairFiles": "src/harmonic mean.js" }
+- Batch 8: standardDeviation differs on 100 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 1400 ,"expected":"1.125e+200","actual":"actual=Infinity; expected=1.125e+200; symmetric scale=1.125e+200","repairFiles": "src/standard deviation.js" }
+- Batch 8: sampleCorrelation differs on 100 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 1400 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1.125e+200","repairFiles": "src/sample correlation.js" }
+- Batch 8: linearRegression differs on 100 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 1400 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1.125e+200","repairFiles": "src/linear regression.js" }
+- Batch 8: sampleSkewness differs on 147 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 1400 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1.125e+200","repairFiles": "src/sample skewness.js" }
+- Batch 8: sampleKurtosis differs on 173 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 1400 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1.125e+200","repairFiles": "src/sample kurtosis.js" }
+- Batch 8: probit differs on 184 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 1400 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=1.04e-201","repairFiles": "src/probit.js" }
+- Batch 9: harmonicMean differs on 13 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"harmonicMean","args": 1750 ,"expected":"1.175e-320","actual":"actual=0; expected=1.175e-320; equal inputs=1.175e-320, n=18","repairFiles": "src/harmonic mean.js" }
+- Batch 9: standardDeviation differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 1604 ,"expected":"1.15e+154","actual":"actual=Infinity; expected=1.15e+154; symmetric scale=1.15e+154","repairFiles": "src/standard deviation.js" }
+- Batch 9: sampleCorrelation differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 1604 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1.15e+154","repairFiles": "src/sample correlation.js" }
+- Batch 9: linearRegression differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 1604 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1.15e+154","repairFiles": "src/linear regression.js" }
+- Batch 9: sampleSkewness differs on 150 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 1600 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1.1499999999999998e+150","repairFiles": "src/sample skewness.js" }
+- Batch 9: sampleKurtosis differs on 173 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 1600 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1.1499999999999998e+150","repairFiles": "src/sample kurtosis.js" }
+- Batch 9: probit differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 1600 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=1.0499999999999999e-101","repairFiles": "src/probit.js" }
+- Batch 10: standardDeviation differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 1854 ,"expected":"1.1750000000000001e+154","actual":"actual=Infinity; expected=1.1750000000000001e+154; symmetric scale=1.1750000000000001e+154","repairFiles": "src/standard deviation.js" }
+- Batch 10: sampleCorrelation differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 1854 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1.1750000000000001e+154","repairFiles": "src/sample correlation.js" }
+- Batch 10: linearRegression differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 1854 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1.1750000000000001e+154","repairFiles": "src/linear regression.js" }
+- Batch 10: sampleSkewness differs on 197 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 1803 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1.175e+103","repairFiles": "src/sample skewness.js" }
+- Batch 10: sampleKurtosis differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 1800 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1.175e+100","repairFiles": "src/sample kurtosis.js" }
+- Batch 10: probit differs on 184 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 1816 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=1.0599999999999999e-17","repairFiles": "src/probit.js" }
+- Batch 11: harmonicMean differs on 13 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"harmonicMean","args": 2000 ,"expected":"1.2e-320","actual":"actual=0; expected=1.2e-320; equal inputs=1.2e-320, n=13","repairFiles": "src/harmonic mean.js" }
+- Batch 11: standardDeviation differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 2104 ,"expected":"1.2e+154","actual":"actual=Infinity; expected=1.2e+154; symmetric scale=1.2e+154","repairFiles": "src/standard deviation.js" }
+- Batch 11: sampleCorrelation differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 2104 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1.2e+154","repairFiles": "src/sample correlation.js" }
+- Batch 11: linearRegression differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 2104 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1.2e+154","repairFiles": "src/linear regression.js" }
+- Batch 11: sampleSkewness differs on 147 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 2053 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1.2e+103","repairFiles": "src/sample skewness.js" }
+- Batch 11: sampleKurtosis differs on 173 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 2027 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1.2e+77","repairFiles": "src/sample kurtosis.js" }
+- Batch 11: probit differs on 184 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 2000 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=1.06e-201","repairFiles": "src/probit.js" }
+- Batch 11: normalDistribution differs on 28 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"normalDistribution","args": 2172 ,"expected":"5.56249693811256e-309","actual":"actual=0; expected=5.56249693811256e-309; density at mean; sd=7.172000000000001e+307","repairFiles": "src/normal distribution.js" }
+- Batch 12: harmonicMean differs on 13 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"harmonicMean","args": 2250 ,"expected":"1.225e-320","actual":"actual=0; expected=1.225e-320; equal inputs=1.225e-320, n=8","repairFiles": "src/harmonic mean.js" }
+- Batch 12: standardDeviation differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 2200 ,"expected":"1.1999999999999999e+250","actual":"actual=Infinity; expected=1.1999999999999999e+250; symmetric scale=1.1999999999999999e+250","repairFiles": "src/standard deviation.js" }
+- Batch 12: sampleCorrelation differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 2200 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1.1999999999999999e+250","repairFiles": "src/sample correlation.js" }
+- Batch 12: linearRegression differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 2200 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1.1999999999999999e+250","repairFiles": "src/linear regression.js" }
+- Batch 12: sampleSkewness differs on 147 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 2200 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1.1999999999999999e+250","repairFiles": "src/sample skewness.js" }
+- Batch 12: sampleKurtosis differs on 173 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 2200 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1.1999999999999999e+250","repairFiles": "src/sample kurtosis.js" }
+- Batch 12: probit differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 2200 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=1.07e-101","repairFiles": "src/probit.js" }
+- Batch 12: normalDistribution differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"normalDistribution","args": 2200 ,"expected":"5.540865005575453e-309","actual":"actual=0; expected=5.540865005575453e-309; density at mean; sd=7.2e+307","repairFiles": "src/normal distribution.js" }
+- Batch 13: harmonicMean differs on 13 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"harmonicMean","args": 2500 ,"expected":"1.25e-320","actual":"actual=0; expected=1.25e-320; equal inputs=1.25e-320, n=3","repairFiles": "src/harmonic mean.js" }
+- Batch 13: standardDeviation differs on 100 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 2400 ,"expected":"1.2250000000000001e+200","actual":"actual=Infinity; expected=1.2250000000000001e+200; symmetric scale=1.2250000000000001e+200","repairFiles": "src/standard deviation.js" }
+- Batch 13: sampleCorrelation differs on 100 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 2400 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1.2250000000000001e+200","repairFiles": "src/sample correlation.js" }
+- Batch 13: linearRegression differs on 100 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 2400 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1.2250000000000001e+200","repairFiles": "src/linear regression.js" }
+- Batch 13: sampleSkewness differs on 147 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 2400 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1.2250000000000001e+200","repairFiles": "src/sample skewness.js" }
+- Batch 13: sampleKurtosis differs on 173 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 2400 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1.2250000000000001e+200","repairFiles": "src/sample kurtosis.js" }
+- Batch 13: probit differs on 184 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 2416 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=1.08e-17","repairFiles": "src/probit.js" }
+- Batch 13: normalDistribution differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"normalDistribution","args": 2400 ,"expected":"5.391111897316657e-309","actual":"actual=0; expected=5.391111897316657e-309; density at mean; sd=7.400000000000001e+307","repairFiles": "src/normal distribution.js" }
+- Batch 14: harmonicMean differs on 13 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"harmonicMean","args": 2750 ,"expected":"1.275e-320","actual":"actual=0; expected=1.275e-320; equal inputs=1.275e-320, n=15","repairFiles": "src/harmonic mean.js" }
+- Batch 14: standardDeviation differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 2604 ,"expected":"1.25e+154","actual":"actual=Infinity; expected=1.25e+154; symmetric scale=1.25e+154","repairFiles": "src/standard deviation.js" }
+- Batch 14: sampleCorrelation differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 2604 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1.25e+154","repairFiles": "src/sample correlation.js" }
+- Batch 14: linearRegression differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 2604 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1.25e+154","repairFiles": "src/linear regression.js" }
+- Batch 14: sampleSkewness differs on 150 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 2600 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1.25e+150","repairFiles": "src/sample skewness.js" }
+- Batch 14: sampleKurtosis differs on 173 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 2600 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1.25e+150","repairFiles": "src/sample kurtosis.js" }
+- Batch 14: probit differs on 184 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 2600 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=1.08e-201","repairFiles": "src/probit.js" }
+- Batch 14: normalDistribution differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"normalDistribution","args": 2600 ,"expected":"5.2492405315978e-309","actual":"actual=0; expected=5.2492405315978e-309; density at mean; sd=7.599999999999999e+307","repairFiles": "src/normal distribution.js" }
+- Batch 15: standardDeviation differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 2854 ,"expected":"1.275e+154","actual":"actual=Infinity; expected=1.275e+154; symmetric scale=1.275e+154","repairFiles": "src/standard deviation.js" }
+- Batch 15: sampleCorrelation differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 2854 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1.275e+154","repairFiles": "src/sample correlation.js" }
+- Batch 15: linearRegression differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 2854 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1.275e+154","repairFiles": "src/linear regression.js" }
+- Batch 15: sampleSkewness differs on 197 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 2803 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1.2749999999999998e+103","repairFiles": "src/sample skewness.js" }
+- Batch 15: sampleKurtosis differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 2800 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1.275e+100","repairFiles": "src/sample kurtosis.js" }
+- Batch 15: probit differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 2800 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=1.09e-101","repairFiles": "src/probit.js" }
+- Batch 15: normalDistribution differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"normalDistribution","args": 2800 ,"expected":"5.114644620531187e-309","actual":"actual=0; expected=5.114644620531187e-309; density at mean; sd=7.8e+307","repairFiles": "src/normal distribution.js" }
+- Batch 16: harmonicMean differs on 13 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"harmonicMean","args": 3000 ,"expected":"1.3e-320","actual":"actual=0; expected=1.3e-320; equal inputs=1.3e-320, n=10","repairFiles": "src/harmonic mean.js" }
+- Batch 16: standardDeviation differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 3104 ,"expected":"1.3000000000000001e+154","actual":"actual=Infinity; expected=1.3000000000000001e+154; symmetric scale=1.3000000000000001e+154","repairFiles": "src/standard deviation.js" }
+- Batch 16: sampleCorrelation differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 3104 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1.3000000000000001e+154","repairFiles": "src/sample correlation.js" }
+- Batch 16: linearRegression differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 3104 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1.3000000000000001e+154","repairFiles": "src/linear regression.js" }
+- Batch 16: sampleSkewness differs on 147 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 3053 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1.3e+103","repairFiles": "src/sample skewness.js" }
+- Batch 16: sampleKurtosis differs on 173 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 3027 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1.3e+77","repairFiles": "src/sample kurtosis.js" }
+- Batch 16: probit differs on 184 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 3016 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=1.1e-17","repairFiles": "src/probit.js" }
+- Batch 16: normalDistribution differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"normalDistribution","args": 3000 ,"expected":"4.98677850501791e-309","actual":"actual=0; expected=4.98677850501791e-309; density at mean; sd=8e+307","repairFiles": "src/normal distribution.js" }
+- Batch 17: harmonicMean differs on 13 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"harmonicMean","args": 3250 ,"expected":"1.325e-320","actual":"actual=0; expected=1.325e-320; equal inputs=1.325e-320, n=5","repairFiles": "src/harmonic mean.js" }
+- Batch 17: standardDeviation differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 3200 ,"expected":"1.2999999999999999e+250","actual":"actual=Infinity; expected=1.2999999999999999e+250; symmetric scale=1.2999999999999999e+250","repairFiles": "src/standard deviation.js" }
+- Batch 17: sampleCorrelation differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 3200 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1.2999999999999999e+250","repairFiles": "src/sample correlation.js" }
+- Batch 17: linearRegression differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 3200 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1.2999999999999999e+250","repairFiles": "src/linear regression.js" }
+- Batch 17: sampleSkewness differs on 147 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 3200 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1.2999999999999999e+250","repairFiles": "src/sample skewness.js" }
+- Batch 17: sampleKurtosis differs on 173 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 3200 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1.2999999999999999e+250","repairFiles": "src/sample kurtosis.js" }
+- Batch 17: probit differs on 184 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 3200 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=1.1e-201","repairFiles": "src/probit.js" }
+- Batch 17: normalDistribution differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"normalDistribution","args": 3200 ,"expected":"4.86514976099308e-309","actual":"actual=0; expected=4.86514976099308e-309; density at mean; sd=8.2e+307","repairFiles": "src/normal distribution.js" }
+- Batch 18: harmonicMean differs on 13 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"harmonicMean","args": 3500 ,"expected":"1.35e-320","actual":"actual=0; expected=1.35e-320; equal inputs=1.35e-320, n=17","repairFiles": "src/harmonic mean.js" }
+- Batch 18: standardDeviation differs on 100 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 3400 ,"expected":"1.325e+200","actual":"actual=Infinity; expected=1.325e+200; symmetric scale=1.325e+200","repairFiles": "src/standard deviation.js" }
+- Batch 18: sampleCorrelation differs on 100 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 3400 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1.325e+200","repairFiles": "src/sample correlation.js" }
+- Batch 18: linearRegression differs on 100 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 3400 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1.325e+200","repairFiles": "src/linear regression.js" }
+- Batch 18: sampleSkewness differs on 147 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 3400 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1.325e+200","repairFiles": "src/sample skewness.js" }
+- Batch 18: sampleKurtosis differs on 173 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 3400 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1.325e+200","repairFiles": "src/sample kurtosis.js" }
+- Batch 18: probit differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 3400 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=1.1099999999999999e-101","repairFiles": "src/probit.js" }
+- Batch 18: normalDistribution differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"normalDistribution","args": 3400 ,"expected":"4.749312861921817e-309","actual":"actual=0; expected=4.749312861921817e-309; density at mean; sd=8.4e+307","repairFiles": "src/normal distribution.js" }
+- Batch 19: harmonicMean differs on 13 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"harmonicMean","args": 3750 ,"expected":"1.375e-320","actual":"actual=0; expected=1.375e-320; equal inputs=1.375e-320, n=12","repairFiles": "src/harmonic mean.js" }
+- Batch 19: standardDeviation differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 3604 ,"expected":"1.35e+154","actual":"actual=Infinity; expected=1.35e+154; symmetric scale=1.35e+154","repairFiles": "src/standard deviation.js" }
+- Batch 19: sampleCorrelation differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 3604 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1.35e+154","repairFiles": "src/sample correlation.js" }
+- Batch 19: linearRegression differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 3604 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1.35e+154","repairFiles": "src/linear regression.js" }
+- Batch 19: sampleSkewness differs on 150 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 3600 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1.35e+150","repairFiles": "src/sample skewness.js" }
+- Batch 19: sampleKurtosis differs on 173 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 3600 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1.35e+150","repairFiles": "src/sample kurtosis.js" }
+- Batch 19: probit differs on 184 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 3616 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=1.12e-17","repairFiles": "src/probit.js" }
+- Batch 19: normalDistribution differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"normalDistribution","args": 3600 ,"expected":"4.638863725598054e-309","actual":"actual=0; expected=4.638863725598054e-309; density at mean; sd=8.599999999999999e+307","repairFiles": "src/normal distribution.js" }
+- Batch 20: standardDeviation differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 3854 ,"expected":"1.375e+154","actual":"actual=Infinity; expected=1.375e+154; symmetric scale=1.375e+154","repairFiles": "src/standard deviation.js" }
+- Batch 20: sampleCorrelation differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 3854 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1.375e+154","repairFiles": "src/sample correlation.js" }
+- Batch 20: linearRegression differs on 146 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 3854 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1.375e+154","repairFiles": "src/linear regression.js" }
+- Batch 20: sampleSkewness differs on 197 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 3803 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1.375e+103","repairFiles": "src/sample skewness.js" }
+- Batch 20: sampleKurtosis differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 3800 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1.375e+100","repairFiles": "src/sample kurtosis.js" }
+- Batch 20: probit differs on 184 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 3800 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=1.12e-201","repairFiles": "src/probit.js" }
+- Batch 20: normalDistribution differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"normalDistribution","args": 3800 ,"expected":"4.533435004561734e-309","actual":"actual=0; expected=4.533435004561734e-309; density at mean; sd=8.800000000000001e+307","repairFiles": "src/normal distribution.js" }
+- Batch 21: harmonicMean differs on 12 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"harmonicMean","args": 4000 ,"expected":"1.4e-320","actual":"actual=0; expected=1.4e-320; equal inputs=1.4e-320, n=7","repairFiles": "src/harmonic mean.js" }
+- Batch 21: standardDeviation differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 4104 ,"expected":"1.4e+154","actual":"actual=Infinity; expected=1.4e+154; symmetric scale=1.4e+154","repairFiles": "src/standard deviation.js" }
+- Batch 21: sampleCorrelation differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 4104 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1.4e+154","repairFiles": "src/sample correlation.js" }
+- Batch 21: linearRegression differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 4104 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1.4e+154","repairFiles": "src/linear regression.js" }
+- Batch 21: sampleSkewness differs on 147 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 4053 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1.3999999999999998e+103","repairFiles": "src/sample skewness.js" }
+- Batch 21: sampleKurtosis differs on 173 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 4027 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1.4e+77","repairFiles": "src/sample kurtosis.js" }
+- Batch 21: probit differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 4000 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=1.1299999999999997e-101","repairFiles": "src/probit.js" }
+- Batch 21: normalDistribution differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"normalDistribution","args": 4000 ,"expected":"4.432692004460364e-309","actual":"actual=0; expected=4.432692004460364e-309; density at mean; sd=9e+307","repairFiles": "src/normal distribution.js" }
+- Batch 22: harmonicMean differs on 13 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"harmonicMean","args": 4250 ,"expected":"1.425e-320","actual":"actual=0; expected=1.425e-320; equal inputs=1.425e-320, n=2","repairFiles": "src/harmonic mean.js" }
+- Batch 22: standardDeviation differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"standardDeviation","args": 4200 ,"expected":"1.3999999999999997e+250","actual":"actual=Infinity; expected=1.3999999999999997e+250; symmetric scale=1.3999999999999997e+250","repairFiles": "src/standard deviation.js" }
+- Batch 22: sampleCorrelation differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleCorrelation","args": 4200 ,"expected":"1","actual":"actual=NaN; expected=1; identical vector scale=1.3999999999999997e+250","repairFiles": "src/sample correlation.js" }
+- Batch 22: linearRegression differs on 96 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 4200 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1.3999999999999997e+250","repairFiles": "src/linear regression.js" }
+- Batch 22: sampleSkewness differs on 147 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleSkewness","args": 4200 ,"expected":"0","actual":"actual=NaN; expected=0; symmetric scale=1.3999999999999997e+250","repairFiles": "src/sample skewness.js" }
+- Batch 22: sampleKurtosis differs on 173 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"sampleKurtosis","args": 4200 ,"expected":"-6","actual":"actual=NaN; expected=-6; symmetric pairs scale=1.3999999999999997e+250","repairFiles": "src/sample kurtosis.js" }
+- Batch 22: probit differs on 184 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"probit","args": 4216 ,"expected":"finite","actual":"actual=-Infinity; expected=finite; p=1.1400000000000001e-17","repairFiles": "src/probit.js" }
+- Batch 22: normalDistribution differs on 200 inputs — {"file":"src/nightguard statistics adapter.mjs","probe":"normalDistribution","args": 4200 ,"expected":"4.336329134798183e-309","actual":"actual=0; expected=4.336329134798183e-309; density at mean; sd=9.2e+307","repairFiles": "src/normal distribution.js" }
+
+## Repair and verification
+- Batch 1 · repair-1: PROPOSED · 74a5984395eb3ed3204e331033a8cb96056ac302
+- Batch 1 · verify-1: ESCALATED · selected functional fix passed · 74a5984395eb3ed3204e331033a8cb96056ac302 — 6 other known findings remain; not full release approval
+- Batch 2 · repair-1: PROPOSED · 328b0eff3c04927109c5ca40bdc64d4fdce31a40
+- Batch 2 · repair-2: PROPOSED · 561d136e0330f17e61edff983c322a05c9340203
+- Batch 2 · verify-1: REJECTED · 328b0eff3c04927109c5ca40bdc64d4fdce31a40 — Node suite failed or empty: not ok 3 - zero-length array corner case not ok 77 - standardDeviation error: 'Missing expected exception.' operator: 'throws' error: '1 subtest failed'
+- Batch 2 · verify-2: REJECTED · selected functional fix passed · 561d136e0330f17e61edff983c322a05c9340203 — SonarQube: ERROR; 6 other known findings remain; not full release approval
+- Batch 3 · repair-1: PROPOSED · e2c52a9c17e7b8bb389e47518b52e730dbf23bbd
+- Batch 3 · repair-2: PROPOSED · e52f225b6bf628e2e6f5ecb8c64e0c07ba2c6739
+- Batch 3 · verify-1: REJECTED · e2c52a9c17e7b8bb389e47518b52e730dbf23bbd — Node suite failed or empty: not ok 3 - zero-length corner case not ok 66 - sample correlation error: 'Missing expected exception.' operator: 'throws' error: '1 subtest failed'
+- Batch 3 · verify-2: REJECTED · selected functional fix passed · e52f225b6bf628e2e6f5ecb8c64e0c07ba2c6739 — SonarQube: ERROR; 6 other known findings remain; not full release approval
+- Batch 4 · repair-1: PROPOSED · d9164b0e7e762459db9b2fcade2794b132017f52
+- Batch 4 · repair-2: PROPOSED · bc87bda03588aa46b5659d9c004398fd6b9a42b7
+- Batch 4 · verify-1: REJECTED · d9164b0e7e762459db9b2fcade2794b132017f52 — Node suite failed or empty: not ok 1 - equals linearRegression when the weights are equal not ok 87 - weightedLinearRegression error: |- expected: 1.5999999999999999 actual: 1.6 operator: 'strictEqual' error: '1 subtest failed'
+- Batch 4 · verify-2: REJECTED · bc87bda03588aa46b5659d9c004398fd6b9a42b7 — linearRegression differs on 146 inputs: {"file":"src/nightguard statistics adapter.mjs","probe":"linearRegression","args": 604 ,"expected":"1","actual":"actual=NaN; expected=1; linear y=x scale=1.0500000000000001e+154","repairFiles": "src/linear regression.js" }; 6 other known findings remain; not full release approval
+- Batch 5 · repair-1: DEFERRED BUDGET
+- Batch 6 · repair-1: DEFERRED BUDGET
+- Batch 7 · repair-1: DEFERRED BUDGET
+- Batch 8 · repair-1: DEFERRED BUDGET
+- Batch 9 · repair-1: DEFERRED BUDGET
+- Batch 10 · repair-1: DEFERRED BUDGET
+- Batch 11 · repair-1: DEFERRED BUDGET
+- Batch 12 · repair-1: DEFERRED BUDGET
+- Batch 13 · repair-1: DEFERRED BUDGET
+- Batch 14 · repair-1: DEFERRED BUDGET
+- Batch 15 · repair-1: DEFERRED BUDGET
+- Batch 16 · repair-1: DEFERRED BUDGET
+- Batch 17 · repair-1: DEFERRED BUDGET
+- Batch 18 · repair-1: DEFERRED BUDGET
+- Batch 19 · repair-1: DEFERRED BUDGET
+- Batch 20 · repair-1: DEFERRED BUDGET
+- Batch 21 · repair-1: DEFERRED BUDGET
+- Batch 22 · repair-1: DEFERRED BUDGET
+
+## Recovery and escalation
+- 2026-12-23T08:22:23.434Z · review-1 · ESCALATED
+- 2026-12-23T08:44:15.048Z · network · NETWORK_STOP
+- 2026-12-23T08:45:15.908Z · shift · RECOVERED
+- 2026-12-23T12:45:54.689Z · network · NETWORK_STOP
+- 2026-12-23T12:46:55.369Z · shift · RECOVERED
+- 2026-12-23T13:02:32.471Z · network · NETWORK_STOP
+- 2026-12-23T13:03:33.881Z · shift · RECOVERED
+- 2026-12-23T14:19:05.539Z · shift · DEADLINE_REACHED
+
+Each report is in runs/<run-id>/morning-report.md. Proposals are local and nothing was merged. A scheduled window is not proof of uninterrupted execution.
+
+## Model routing and usage
+- 2026-12-23T09:23:41.249Z · MODEL_SELECTED · gpt/gpt-5.6-luna
+- 2026-12-23T09:24:26.770Z · MODEL_COMPLETED · gpt/gpt-5.6-luna · 3 requests, 25614 input / 2011 output tokens
+- 2026-12-23T09:24:28.453Z · PROVIDER_LIMIT · gpt/gpt-5.6-luna · retry after 2026-12-24T00:00:15.000Z
+- 2026-12-23T09:24:28.453Z · MODEL_SELECTED · gemini/gemini-3.5-flash-lite
+- 2026-12-23T09:24:51.356Z · MODEL_COMPLETED · gemini/gemini-3.5-flash-lite · 6 requests, 52538 input / 376 output tokens
+- 2026-12-23T09:03:47.504Z · MODEL_SELECTED · gpt/gpt-5.6-luna
+- 2026-12-23T09:05:05.697Z · MODEL_COMPLETED · gpt/gpt-5.6-luna · 6 requests, 52010 input / 2263 output tokens
+- 2026-12-23T09:05:07.417Z · MODEL_SELECTED · gpt/gpt-5.6-luna
+- 2026-12-23T09:06:06.103Z · MODEL_COMPLETED · gpt/gpt-5.6-luna · 4 requests, 32377 input / 2505 output tokens
+- 2026-12-23T08:19:08.606Z · MODEL_SELECTED · gpt/gpt-5.6-luna
+- 2026-12-23T08:19:19.851Z · MODEL_COMPLETED · gpt/gpt-5.6-luna · 1 requests, 9403 input / 93 output tokens
+- 2026-12-23T08:20:05.097Z · MODEL_SELECTED · gpt/gpt-5.6-luna
+- 2026-12-23T08:20:11.626Z · MODEL_COMPLETED · gpt/gpt-5.6-luna · 1 requests, 9414 input / 34 output tokens
+- 2026-12-23T08:20:11.821Z · MODEL_SELECTED · gpt/gpt-5.6-luna
+- 2026-12-23T08:21:07.882Z · MODEL_COMPLETED · gpt/gpt-5.6-luna · 4 requests, 35124 input / 2456 output tokens
+- 2026-12-23T08:38:32.600Z · MODEL_SELECTED · gpt/gpt-5.6-luna
+- 2026-12-23T08:39:41.762Z · MODEL_COMPLETED · gpt/gpt-5.6-luna · 5 requests, 43170 input / 3139 output tokens
+- 2026-12-23T08:39:56.750Z · MODEL_SELECTED · gpt/gpt-5.6-luna
+- 2026-12-23T08:40:58.304Z · MODEL_COMPLETED · gpt/gpt-5.6-luna · 5 requests, 41715 input / 2219 output tokens

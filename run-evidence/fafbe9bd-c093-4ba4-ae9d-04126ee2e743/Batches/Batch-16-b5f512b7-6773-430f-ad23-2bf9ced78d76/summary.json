@@ -1,0 +1,897 @@
+{
+  "id": "b5f512b7-6773-430f-ad23-2bf9ced78d76",
+  "created": "2026-12-23T12:15:19.221Z",
+  "config": {
+    "hours": 6,
+    "start": "2026-12-23T12:30:19.221Z",
+    "checks": [
+      "unit",
+      "differential"
+    ],
+    "stable": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b",
+    "attempts": 2,
+    "parallel": 1,
+    "candidate": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b"
+  },
+  "status": "COMPLETED",
+  "events": [
+    {
+      "time": "2026-12-23T12:30:20.566Z",
+      "task": "shift",
+      "status": "RUNNING",
+      "attempt": 1
+    },
+    {
+      "time": "2026-12-23T12:30:20.590Z",
+      "task": "omega:0",
+      "status": "CHECKPOINTED",
+      "attempt": 0,
+      "checkpoint": "workflow_checkpoint_9098d3e0-c137-44f0-8016-833057bc0be8"
+    },
+    {
+      "time": "2026-12-23T12:30:20.593Z",
+      "task": "intelligence",
+      "status": "RUNNING",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_9098d3e0-c137-44f0-8016-833057bc0be8"
+    },
+    {
+      "time": "2026-12-23T12:30:22.312Z",
+      "task": "intelligence",
+      "status": "COMPLETED",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_9098d3e0-c137-44f0-8016-833057bc0be8"
+    },
+    {
+      "time": "2026-12-23T12:30:22.318Z",
+      "task": "omega:1",
+      "status": "CHECKPOINTED",
+      "attempt": 0,
+      "checkpoint": "workflow_checkpoint_634b2d1e-8fcb-43ac-880f-a82e96f86bcc"
+    },
+    {
+      "time": "2026-12-23T12:30:22.321Z",
+      "task": "issue-backlog",
+      "status": "RUNNING",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_634b2d1e-8fcb-43ac-880f-a82e96f86bcc"
+    },
+    {
+      "time": "2026-12-23T12:30:23.481Z",
+      "task": "issue-backlog",
+      "status": "COMPLETED",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_634b2d1e-8fcb-43ac-880f-a82e96f86bcc"
+    },
+    {
+      "time": "2026-12-23T12:30:23.486Z",
+      "task": "omega:2",
+      "status": "CHECKPOINTED",
+      "attempt": 0,
+      "checkpoint": "workflow_checkpoint_b23bf989-899a-45ec-85e7-f3b1a93088fa"
+    },
+    {
+      "time": "2026-12-23T12:30:23.490Z",
+      "task": "plan",
+      "status": "RUNNING",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_b23bf989-899a-45ec-85e7-f3b1a93088fa"
+    },
+    {
+      "time": "2026-12-23T12:30:23.503Z",
+      "task": "plan",
+      "status": "COMPLETED",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_b23bf989-899a-45ec-85e7-f3b1a93088fa"
+    },
+    {
+      "time": "2026-12-23T12:30:23.507Z",
+      "task": "omega:3",
+      "status": "CHECKPOINTED",
+      "attempt": 0,
+      "checkpoint": "workflow_checkpoint_784bdf50-ad86-400b-99fa-92f884ebf5a0"
+    },
+    {
+      "time": "2026-12-23T12:30:23.510Z",
+      "task": "environment",
+      "status": "RUNNING",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_784bdf50-ad86-400b-99fa-92f884ebf5a0"
+    },
+    {
+      "time": "2026-12-23T12:30:25.075Z",
+      "task": "environment",
+      "status": "COMPLETED",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_784bdf50-ad86-400b-99fa-92f884ebf5a0"
+    },
+    {
+      "time": "2026-12-23T12:30:25.081Z",
+      "task": "omega:4",
+      "status": "CHECKPOINTED",
+      "attempt": 0,
+      "checkpoint": "workflow_checkpoint_ffbf612e-42f0-4ab0-a28f-f6a6d7e4f333"
+    },
+    {
+      "time": "2026-12-23T12:30:25.086Z",
+      "task": "investigate",
+      "status": "RUNNING",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_ffbf612e-42f0-4ab0-a28f-f6a6d7e4f333"
+    },
+    {
+      "time": "2026-12-23T12:30:25.091Z",
+      "task": "candidate",
+      "status": "RUNNING",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_ffbf612e-42f0-4ab0-a28f-f6a6d7e4f333"
+    },
+    {
+      "time": "2026-12-23T12:30:26.771Z",
+      "task": "candidate",
+      "status": "COMPLETED",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_ffbf612e-42f0-4ab0-a28f-f6a6d7e4f333"
+    },
+    {
+      "time": "2026-12-23T12:30:26.776Z",
+      "task": "stable",
+      "status": "RUNNING",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_ffbf612e-42f0-4ab0-a28f-f6a6d7e4f333"
+    },
+    {
+      "time": "2026-12-23T12:30:28.936Z",
+      "task": "stable",
+      "status": "COMPLETED",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_ffbf612e-42f0-4ab0-a28f-f6a6d7e4f333"
+    },
+    {
+      "time": "2026-12-23T12:30:28.946Z",
+      "task": "investigate",
+      "status": "COMPLETED",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_ffbf612e-42f0-4ab0-a28f-f6a6d7e4f333"
+    },
+    {
+      "time": "2026-12-23T12:30:28.955Z",
+      "task": "omega:5",
+      "status": "CHECKPOINTED",
+      "attempt": 0,
+      "checkpoint": "workflow_checkpoint_00ab7c5c-8f5e-4a1d-8e53-9e0cbcb65e34"
+    },
+    {
+      "time": "2026-12-23T12:30:28.965Z",
+      "task": "differential",
+      "status": "RUNNING",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_00ab7c5c-8f5e-4a1d-8e53-9e0cbcb65e34"
+    },
+    {
+      "time": "2026-12-23T12:30:51.485Z",
+      "task": "differential",
+      "status": "COMPLETED",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_00ab7c5c-8f5e-4a1d-8e53-9e0cbcb65e34"
+    },
+    {
+      "time": "2026-12-23T12:30:51.503Z",
+      "task": "omega:6",
+      "status": "CHECKPOINTED",
+      "attempt": 0,
+      "checkpoint": "workflow_checkpoint_b3bcca61-7b10-4594-a3c0-bbb94a1145f4"
+    },
+    {
+      "time": "2026-12-23T12:30:51.520Z",
+      "task": "omega:7",
+      "status": "CHECKPOINTED",
+      "attempt": 0,
+      "checkpoint": "workflow_checkpoint_ba454186-794d-404a-a6f0-56c10e63dec5"
+    },
+    {
+      "time": "2026-12-23T12:30:51.536Z",
+      "task": "omega:8",
+      "status": "CHECKPOINTED",
+      "attempt": 0,
+      "checkpoint": "workflow_checkpoint_c4a929fe-d5cc-4db2-8429-048eef44c971"
+    },
+    {
+      "time": "2026-12-23T12:30:51.552Z",
+      "task": "diagnosis",
+      "status": "RUNNING",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_c4a929fe-d5cc-4db2-8429-048eef44c971"
+    },
+    {
+      "time": "2026-12-23T12:30:51.566Z",
+      "task": "diagnosis",
+      "status": "COMPLETED",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_c4a929fe-d5cc-4db2-8429-048eef44c971"
+    },
+    {
+      "time": "2026-12-23T12:30:51.582Z",
+      "task": "omega:9",
+      "status": "CHECKPOINTED",
+      "attempt": 0,
+      "checkpoint": "workflow_checkpoint_a28f1f05-7502-41f6-9933-ccdf6fb78db1"
+    },
+    {
+      "time": "2026-12-23T12:30:51.598Z",
+      "task": "triage",
+      "status": "RUNNING",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_a28f1f05-7502-41f6-9933-ccdf6fb78db1"
+    },
+    {
+      "time": "2026-12-23T12:30:51.613Z",
+      "task": "triage",
+      "status": "COMPLETED",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_a28f1f05-7502-41f6-9933-ccdf6fb78db1"
+    },
+    {
+      "time": "2026-12-23T12:30:51.629Z",
+      "task": "omega:10",
+      "status": "CHECKPOINTED",
+      "attempt": 0,
+      "checkpoint": "workflow_checkpoint_b3e34129-6fae-4485-bdc3-9513527d64ae"
+    },
+    {
+      "time": "2026-12-23T12:30:51.648Z",
+      "task": "repair-1",
+      "status": "RUNNING",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_b3e34129-6fae-4485-bdc3-9513527d64ae"
+    },
+    {
+      "time": "2026-12-23T12:30:51.705Z",
+      "task": "repair-1",
+      "status": "COMPLETED",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_b3e34129-6fae-4485-bdc3-9513527d64ae"
+    },
+    {
+      "time": "2026-12-23T12:30:51.722Z",
+      "task": "omega:11",
+      "status": "CHECKPOINTED",
+      "attempt": 0,
+      "checkpoint": "workflow_checkpoint_bdf66fb5-9d33-416b-ba40-ddad87c6b234"
+    },
+    {
+      "time": "2026-12-23T12:30:51.740Z",
+      "task": "omega:12",
+      "status": "CHECKPOINTED",
+      "attempt": 0,
+      "checkpoint": "workflow_checkpoint_31ac7f30-1fb7-4f98-905d-7e670d8645f5"
+    },
+    {
+      "time": "2026-12-23T12:30:51.761Z",
+      "task": "omega:13",
+      "status": "CHECKPOINTED",
+      "attempt": 0,
+      "checkpoint": "workflow_checkpoint_e9bb0c0c-b2e4-45a7-aa67-f6a73900f93c"
+    },
+    {
+      "time": "2026-12-23T12:30:51.777Z",
+      "task": "omega:14",
+      "status": "CHECKPOINTED",
+      "attempt": 0,
+      "checkpoint": "workflow_checkpoint_2f418805-fcb2-4901-bffa-08d4af07852d"
+    },
+    {
+      "time": "2026-12-23T12:30:51.797Z",
+      "task": "decision",
+      "status": "RUNNING",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_2f418805-fcb2-4901-bffa-08d4af07852d"
+    },
+    {
+      "time": "2026-12-23T12:30:51.812Z",
+      "task": "decision",
+      "status": "COMPLETED",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_2f418805-fcb2-4901-bffa-08d4af07852d"
+    },
+    {
+      "time": "2026-12-23T12:30:51.828Z",
+      "task": "omega:15",
+      "status": "CHECKPOINTED",
+      "attempt": 0,
+      "checkpoint": "workflow_checkpoint_aa5434cb-5868-4c67-962c-660216d6e09a"
+    },
+    {
+      "time": "2026-12-23T12:30:51.844Z",
+      "task": "report",
+      "status": "RUNNING",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_aa5434cb-5868-4c67-962c-660216d6e09a"
+    },
+    {
+      "time": "2026-12-23T12:30:51.865Z",
+      "task": "report",
+      "status": "COMPLETED",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_aa5434cb-5868-4c67-962c-660216d6e09a"
+    },
+    {
+      "time": "2026-12-23T12:30:51.883Z",
+      "task": "omega:16",
+      "status": "CHECKPOINTED",
+      "attempt": 0,
+      "checkpoint": "workflow_checkpoint_6efc226f-d8e1-415c-a1fc-40622e099bb9"
+    },
+    {
+      "time": "2026-12-23T12:30:51.903Z",
+      "task": "omega:17",
+      "status": "CHECKPOINTED",
+      "attempt": 0,
+      "checkpoint": "workflow_checkpoint_9720e397-7547-4e91-8422-600b90ce9619"
+    },
+    {
+      "time": "2026-12-23T12:30:51.921Z",
+      "task": "omega:17",
+      "status": "CHECKPOINTED",
+      "attempt": 0,
+      "checkpoint": "workflow_checkpoint_0978b0b4-2126-462d-889e-6a1ee6eac2c9"
+    },
+    {
+      "time": "2026-12-23T12:30:51.990Z",
+      "task": "shift",
+      "status": "COMPLETED",
+      "attempt": 1,
+      "checkpoint": "workflow_checkpoint_0978b0b4-2126-462d-889e-6a1ee6eac2c9"
+    }
+  ],
+  "results": {
+    "intelligence": {
+      "stable": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b",
+      "candidate": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b",
+      "files": [],
+      "count": 0,
+      "quality": {
+        "gate": "OK",
+        "analysis": "20a3e57b-672d-4052-9d11-cb37c57d407a",
+        "issues": [
+          {
+            "rule": "javascript:S6534",
+            "severity": "MAJOR",
+            "line": 3
+          },
+          {
+            "rule": "javascript:S6534",
+            "severity": "MAJOR",
+            "line": 3
+          },
+          {
+            "rule": "javascript:S6534",
+            "severity": "MAJOR",
+            "line": 3
+          },
+          {
+            "rule": "javascript:S6534",
+            "severity": "MAJOR",
+            "line": 4
+          },
+          {
+            "rule": "javascript:S6534",
+            "severity": "MAJOR",
+            "line": 4
+          },
+          {
+            "rule": "javascript:S6534",
+            "severity": "MAJOR",
+            "line": 4
+          },
+          {
+            "rule": "javascript:S6534",
+            "severity": "MAJOR",
+            "line": 5
+          },
+          {
+            "rule": "javascript:S6534",
+            "severity": "MAJOR",
+            "line": 5
+          },
+          {
+            "rule": "javascript:S6534",
+            "severity": "MAJOR",
+            "line": 6
+          },
+          {
+            "rule": "javascript:S6534",
+            "severity": "MAJOR",
+            "line": 6
+          },
+          {
+            "rule": "javascript:S6534",
+            "severity": "MAJOR",
+            "line": 7
+          },
+          {
+            "rule": "javascript:S6534",
+            "severity": "MAJOR",
+            "line": 7
+          },
+          {
+            "rule": "javascript:S6534",
+            "severity": "MAJOR",
+            "line": 8
+          },
+          {
+            "rule": "javascript:S6534",
+            "severity": "MAJOR",
+            "line": 8
+          },
+          {
+            "rule": "javascript:S6534",
+            "severity": "MAJOR",
+            "line": 9
+          },
+          {
+            "rule": "javascript:S8784",
+            "severity": "MAJOR",
+            "line": 6
+          },
+          {
+            "rule": "javascript:S8784",
+            "severity": "MAJOR",
+            "line": 30
+          },
+          {
+            "rule": "javascript:S8784",
+            "severity": "MAJOR",
+            "line": 50
+          },
+          {
+            "rule": "javascript:S8784",
+            "severity": "MAJOR",
+            "line": 30
+          },
+          {
+            "rule": "javascript:S8784",
+            "severity": "MAJOR",
+            "line": 17
+          },
+          {
+            "rule": "javascript:S8784",
+            "severity": "MAJOR",
+            "line": 29
+          },
+          {
+            "rule": "javascript:S8784",
+            "severity": "MAJOR",
+            "line": 33
+          }
+        ]
+      },
+      "github": {
+        "status": "LOCAL"
+      }
+    },
+    "issue-backlog": {
+      "status": "READ",
+      "issues": [
+        {
+          "number": 920,
+          "title": "harmonicMean returns 0 for very small values (reciprocal overflow)",
+          "matchedProbes": [
+            "harmonicMean"
+          ]
+        },
+        {
+          "number": 919,
+          "title": "sampleSkewness/sampleKurtosis return NaN at large scale",
+          "matchedProbes": [
+            "sampleSkewness",
+            "sampleKurtosis"
+          ]
+        },
+        {
+          "number": 918,
+          "title": "normalDistribution cumulative returns exactly 0/1 in tails; pdf returns 0 for large sd",
+          "matchedProbes": [
+            "normalDistribution"
+          ]
+        },
+        {
+          "number": 917,
+          "title": "sampleCorrelation and linearRegression return NaN at large scale (intermediate overflow)",
+          "matchedProbes": [
+            "sampleCorrelation",
+            "linearRegression"
+          ]
+        },
+        {
+          "number": 916,
+          "title": "standardDeviation returns Infinity whenever variance overflows, even when sd is representable",
+          "matchedProbes": [
+            "standardDeviation"
+          ]
+        },
+        {
+          "number": 914,
+          "title": "probit returns -Infinity for p <= 2.8e-17 (and is discontinuous with probit(0))",
+          "matchedProbes": [
+            "probit"
+          ]
+        },
+        {
+          "number": 898,
+          "title": "Point sum() at sumPrecise() when it's available",
+          "matchedProbes": []
+        },
+        {
+          "number": 789,
+          "title": "Add Weighted Statistics Formula",
+          "matchedProbes": []
+        },
+        {
+          "number": 706,
+          "title": "document the revived `ss.jenks`?",
+          "matchedProbes": []
+        },
+        {
+          "number": 469,
+          "title": "Is the two-tailed pvalue correct in permutationTest?",
+          "matchedProbes": []
+        },
+        {
+          "number": 392,
+          "title": "Kernel regression",
+          "matchedProbes": []
+        },
+        {
+          "number": 354,
+          "title": "Add p-value calculation in tTest and tTestTwoSample functions",
+          "matchedProbes": []
+        },
+        {
+          "number": 353,
+          "title": "Incorrect quantile computation",
+          "matchedProbes": []
+        },
+        {
+          "number": 332,
+          "title": "Add Pearson correlation (r) to lineal regression",
+          "matchedProbes": []
+        },
+        {
+          "number": 268,
+          "title": "Generator functions",
+          "matchedProbes": []
+        },
+        {
+          "number": 250,
+          "title": "Sample performance",
+          "matchedProbes": []
+        },
+        {
+          "number": 203,
+          "title": "Standard error",
+          "matchedProbes": []
+        },
+        {
+          "number": 119,
+          "title": "quantile_rank",
+          "matchedProbes": []
+        },
+        {
+          "number": 87,
+          "title": "Multivariate Linear Regression",
+          "matchedProbes": []
+        }
+      ]
+    },
+    "plan": {
+      "checks": [
+        "unit",
+        "differential"
+      ],
+      "testsPreserved": true,
+      "targets": [],
+      "previous": {
+        "id": "59a76a67-1bdc-4bd9-a398-343351172d5b",
+        "errors": 7
+      },
+      "choice": "candidate",
+      "qualityIssues": 22
+    },
+    "environment": {
+      "image": "sha256:10434b512cda4bf15161beb3b89f4919d081187fcb23604dcdfe084ecdde90a1",
+      "stable": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b",
+      "candidate": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b"
+    },
+    "candidate": {
+      "tests": true,
+      "findings": [],
+      "latencies": []
+    },
+    "stable": {
+      "tests": true,
+      "findings": [],
+      "latencies": []
+    },
+    "investigate": {
+      "order": [
+        "candidate",
+        "stable"
+      ],
+      "parallel": 1
+    },
+    "differential": {
+      "findings": [
+        {
+          "source": "Differential",
+          "severity": "error",
+          "title": "harmonicMean differs on 13 inputs",
+          "evidence": "{\"file\":\"src/nightguard_statistics_adapter.mjs\",\"probe\":\"harmonicMean\",\"args\":[3000],\"expected\":\"1.3e-320\",\"actual\":\"actual=0; expected=1.3e-320; equal inputs=1.3e-320, n=10\",\"repairFiles\":[\"src/harmonic_mean.js\"]}"
+        },
+        {
+          "source": "Differential",
+          "severity": "error",
+          "title": "standardDeviation differs on 96 inputs",
+          "evidence": "{\"file\":\"src/nightguard_statistics_adapter.mjs\",\"probe\":\"standardDeviation\",\"args\":[3104],\"expected\":\"1.3000000000000001e+154\",\"actual\":\"actual=Infinity; expected=1.3000000000000001e+154; symmetric scale=1.3000000000000001e+154\",\"repairFiles\":[\"src/standard_deviation.js\"]}"
+        },
+        {
+          "source": "Differential",
+          "severity": "error",
+          "title": "sampleCorrelation differs on 96 inputs",
+          "evidence": "{\"file\":\"src/nightguard_statistics_adapter.mjs\",\"probe\":\"sampleCorrelation\",\"args\":[3104],\"expected\":\"1\",\"actual\":\"actual=NaN; expected=1; identical vector scale=1.3000000000000001e+154\",\"repairFiles\":[\"src/sample_correlation.js\"]}"
+        },
+        {
+          "source": "Differential",
+          "severity": "error",
+          "title": "linearRegression differs on 96 inputs",
+          "evidence": "{\"file\":\"src/nightguard_statistics_adapter.mjs\",\"probe\":\"linearRegression\",\"args\":[3104],\"expected\":\"1\",\"actual\":\"actual=NaN; expected=1; linear y=x scale=1.3000000000000001e+154\",\"repairFiles\":[\"src/linear_regression.js\"]}"
+        },
+        {
+          "source": "Differential",
+          "severity": "error",
+          "title": "sampleSkewness differs on 147 inputs",
+          "evidence": "{\"file\":\"src/nightguard_statistics_adapter.mjs\",\"probe\":\"sampleSkewness\",\"args\":[3053],\"expected\":\"0\",\"actual\":\"actual=NaN; expected=0; symmetric scale=1.3e+103\",\"repairFiles\":[\"src/sample_skewness.js\"]}"
+        },
+        {
+          "source": "Differential",
+          "severity": "error",
+          "title": "sampleKurtosis differs on 173 inputs",
+          "evidence": "{\"file\":\"src/nightguard_statistics_adapter.mjs\",\"probe\":\"sampleKurtosis\",\"args\":[3027],\"expected\":\"-6\",\"actual\":\"actual=NaN; expected=-6; symmetric pairs scale=1.3e+77\",\"repairFiles\":[\"src/sample_kurtosis.js\"]}"
+        },
+        {
+          "source": "Differential",
+          "severity": "error",
+          "title": "probit differs on 184 inputs",
+          "evidence": "{\"file\":\"src/nightguard_statistics_adapter.mjs\",\"probe\":\"probit\",\"args\":[3016],\"expected\":\"finite\",\"actual\":\"actual=-Infinity; expected=finite; p=1.1e-17\",\"repairFiles\":[\"src/probit.js\"]}"
+        },
+        {
+          "source": "Differential",
+          "severity": "error",
+          "title": "normalDistribution differs on 200 inputs",
+          "evidence": "{\"file\":\"src/nightguard_statistics_adapter.mjs\",\"probe\":\"normalDistribution\",\"args\":[3000],\"expected\":\"4.98677850501791e-309\",\"actual\":\"actual=0; expected=4.98677850501791e-309; density at mean; sd=8e+307\",\"repairFiles\":[\"src/normal_distribution.js\"]}"
+        }
+      ],
+      "inputs": 1600,
+      "attemptedInputs": 1600,
+      "ranges": [
+        {
+          "file": "src/nightguard_statistics_adapter.mjs",
+          "name": "harmonicMean",
+          "min": 3000,
+          "max": 3199
+        },
+        {
+          "file": "src/nightguard_statistics_adapter.mjs",
+          "name": "standardDeviation",
+          "min": 3000,
+          "max": 3199
+        },
+        {
+          "file": "src/nightguard_statistics_adapter.mjs",
+          "name": "sampleCorrelation",
+          "min": 3000,
+          "max": 3199
+        },
+        {
+          "file": "src/nightguard_statistics_adapter.mjs",
+          "name": "linearRegression",
+          "min": 3000,
+          "max": 3199
+        },
+        {
+          "file": "src/nightguard_statistics_adapter.mjs",
+          "name": "sampleSkewness",
+          "min": 3000,
+          "max": 3199
+        },
+        {
+          "file": "src/nightguard_statistics_adapter.mjs",
+          "name": "sampleKurtosis",
+          "min": 3000,
+          "max": 3199
+        },
+        {
+          "file": "src/nightguard_statistics_adapter.mjs",
+          "name": "probit",
+          "min": 3000,
+          "max": 3199
+        },
+        {
+          "file": "src/nightguard_statistics_adapter.mjs",
+          "name": "normalDistribution",
+          "min": 3000,
+          "max": 3199
+        }
+      ]
+    },
+    "diagnosis": {
+      "findings": [
+        {
+          "source": "Differential",
+          "severity": "error",
+          "title": "harmonicMean differs on 13 inputs",
+          "evidence": "{\"file\":\"src/nightguard_statistics_adapter.mjs\",\"probe\":\"harmonicMean\",\"args\":[3000],\"expected\":\"1.3e-320\",\"actual\":\"actual=0; expected=1.3e-320; equal inputs=1.3e-320, n=10\",\"repairFiles\":[\"src/harmonic_mean.js\"]}"
+        },
+        {
+          "source": "Differential",
+          "severity": "error",
+          "title": "standardDeviation differs on 96 inputs",
+          "evidence": "{\"file\":\"src/nightguard_statistics_adapter.mjs\",\"probe\":\"standardDeviation\",\"args\":[3104],\"expected\":\"1.3000000000000001e+154\",\"actual\":\"actual=Infinity; expected=1.3000000000000001e+154; symmetric scale=1.3000000000000001e+154\",\"repairFiles\":[\"src/standard_deviation.js\"]}"
+        },
+        {
+          "source": "Differential",
+          "severity": "error",
+          "title": "sampleCorrelation differs on 96 inputs",
+          "evidence": "{\"file\":\"src/nightguard_statistics_adapter.mjs\",\"probe\":\"sampleCorrelation\",\"args\":[3104],\"expected\":\"1\",\"actual\":\"actual=NaN; expected=1; identical vector scale=1.3000000000000001e+154\",\"repairFiles\":[\"src/sample_correlation.js\"]}"
+        },
+        {
+          "source": "Differential",
+          "severity": "error",
+          "title": "linearRegression differs on 96 inputs",
+          "evidence": "{\"file\":\"src/nightguard_statistics_adapter.mjs\",\"probe\":\"linearRegression\",\"args\":[3104],\"expected\":\"1\",\"actual\":\"actual=NaN; expected=1; linear y=x scale=1.3000000000000001e+154\",\"repairFiles\":[\"src/linear_regression.js\"]}"
+        },
+        {
+          "source": "Differential",
+          "severity": "error",
+          "title": "sampleSkewness differs on 147 inputs",
+          "evidence": "{\"file\":\"src/nightguard_statistics_adapter.mjs\",\"probe\":\"sampleSkewness\",\"args\":[3053],\"expected\":\"0\",\"actual\":\"actual=NaN; expected=0; symmetric scale=1.3e+103\",\"repairFiles\":[\"src/sample_skewness.js\"]}"
+        },
+        {
+          "source": "Differential",
+          "severity": "error",
+          "title": "sampleKurtosis differs on 173 inputs",
+          "evidence": "{\"file\":\"src/nightguard_statistics_adapter.mjs\",\"probe\":\"sampleKurtosis\",\"args\":[3027],\"expected\":\"-6\",\"actual\":\"actual=NaN; expected=-6; symmetric pairs scale=1.3e+77\",\"repairFiles\":[\"src/sample_kurtosis.js\"]}"
+        },
+        {
+          "source": "Differential",
+          "severity": "error",
+          "title": "probit differs on 184 inputs",
+          "evidence": "{\"file\":\"src/nightguard_statistics_adapter.mjs\",\"probe\":\"probit\",\"args\":[3016],\"expected\":\"finite\",\"actual\":\"actual=-Infinity; expected=finite; p=1.1e-17\",\"repairFiles\":[\"src/probit.js\"]}"
+        },
+        {
+          "source": "Differential",
+          "severity": "error",
+          "title": "normalDistribution differs on 200 inputs",
+          "evidence": "{\"file\":\"src/nightguard_statistics_adapter.mjs\",\"probe\":\"normalDistribution\",\"args\":[3000],\"expected\":\"4.98677850501791e-309\",\"actual\":\"actual=0; expected=4.98677850501791e-309; density at mean; sd=8e+307\",\"repairFiles\":[\"src/normal_distribution.js\"]}"
+        }
+      ],
+      "warnings": 0,
+      "errors": 8
+    },
+    "triage": {
+      "choice": "engineering"
+    },
+    "repair-1": {
+      "status": "DEFERRED_BUDGET"
+    },
+    "decision": {
+      "original": "HOLD",
+      "gate": "OK",
+      "proposed": "NOT EVALUATED",
+      "merged": "NOT EVALUATED",
+      "validBaseline": true,
+      "humanReview": true
+    },
+    "report": {
+      "artifact": "morning-report.md",
+      "digest": "9083f9d6401f0092a147da2c2cb2665634a50d0e31980e79835d35c04436b527"
+    }
+  },
+  "report": "# NightGuard · HOLD\n\nRun b5f512b7-6773-430f-ad23-2bf9ced78d76 · 2026-12-23T12:30:20.566Z → 2026-12-23T12:30:51.863Z\nExploration batch: 16 · compared 1600 fresh input cases\nStable: f8bd4a794e49e342ccb86df69a5cc99ddb46825b · Candidate: f8bd4a794e49e342ccb86df69a5cc99ddb46825b · 0 changed paths\nSonarQube: OK · Proposed: NOT EVALUATED · Merged: NOT EVALUATED\n\n## First decision\nReview harmonicMean differs on 13 inputs before deploying.\n## Findings\n- error · Differential · harmonicMean differs on 13 inputs — {\"file\":\"src/nightguard statistics adapter.mjs\",\"probe\":\"harmonicMean\",\"args\": 3000 ,\"expected\":\"1.3e-320\",\"actual\":\"actual=0; expected=1.3e-320; equal inputs=1.3e-320, n=10\",\"repairFiles\": \"src/harmonic mean.js\" }\n- error · Differential · standardDeviation differs on 96 inputs — {\"file\":\"src/nightguard statistics adapter.mjs\",\"probe\":\"standardDeviation\",\"args\": 3104 ,\"expected\":\"1.3000000000000001e+154\",\"actual\":\"actual=Infinity; expected=1.3000000000000001e+154; symmetric scale=1.3000000000000001e+154\",\"repairFiles\": \"src/standard deviation.js\" }\n- error · Differential · sampleCorrelation differs on 96 inputs — {\"file\":\"src/nightguard statistics adapter.mjs\",\"probe\":\"sampleCorrelation\",\"args\": 3104 ,\"expected\":\"1\",\"actual\":\"actual=NaN; expected=1; identical vector scale=1.3000000000000001e+154\",\"repairFiles\": \"src/sample correlation.js\" }\n- error · Differential · linearRegression differs on 96 inputs — {\"file\":\"src/nightguard statistics adapter.mjs\",\"probe\":\"linearRegression\",\"args\": 3104 ,\"expected\":\"1\",\"actual\":\"actual=NaN; expected=1; linear y=x scale=1.3000000000000001e+154\",\"repairFiles\": \"src/linear regression.js\" }\n- error · Differential · sampleSkewness differs on 147 inputs — {\"file\":\"src/nightguard statistics adapter.mjs\",\"probe\":\"sampleSkewness\",\"args\": 3053 ,\"expected\":\"0\",\"actual\":\"actual=NaN; expected=0; symmetric scale=1.3e+103\",\"repairFiles\": \"src/sample skewness.js\" }\n- error · Differential · sampleKurtosis differs on 173 inputs — {\"file\":\"src/nightguard statistics adapter.mjs\",\"probe\":\"sampleKurtosis\",\"args\": 3027 ,\"expected\":\"-6\",\"actual\":\"actual=NaN; expected=-6; symmetric pairs scale=1.3e+77\",\"repairFiles\": \"src/sample kurtosis.js\" }\n- error · Differential · probit differs on 184 inputs — {\"file\":\"src/nightguard statistics adapter.mjs\",\"probe\":\"probit\",\"args\": 3016 ,\"expected\":\"finite\",\"actual\":\"actual=-Infinity; expected=finite; p=1.1e-17\",\"repairFiles\": \"src/probit.js\" }\n- error · Differential · normalDistribution differs on 200 inputs — {\"file\":\"src/nightguard statistics adapter.mjs\",\"probe\":\"normalDistribution\",\"args\": 3000 ,\"expected\":\"4.98677850501791e-309\",\"actual\":\"actual=0; expected=4.98677850501791e-309; density at mean; sd=8e+307\",\"repairFiles\": \"src/normal distribution.js\" }\n## Reproduction\nConfigure the two revisions above and run pnpm shift with unit, differential. Use the same operator policy and pinned tests.\n## Evidence\n- intelligence: {\"stable\":\"f8bd4a794e49e342ccb86df69a5cc99ddb46825b\",\"candidate\":\"f8bd4a794e49e342ccb86df69a5cc99ddb46825b\",\"files\":  ,\"count\":0,\"quality\":{\"gate\":\"OK\",\"analysis\":\"20a3e57b-672d-4052-9d11-cb37c57d407a\",\"issues\": {\"rule\":\"javascript:S6534\",\"severity\":\"MAJOR\",\"line\":3},{\"rule\":\"javascript:S6534\",\"severity\":\"MAJOR\",\"line\":3},{\"rule\":\"javascript:S6534\",\"severity\":\"MAJOR\",\"line\":3},{\"rule\":\"javascript:S6534\",\"severity\":\"MAJOR\",\"line\":4},{\"rule\":\"javascript:S6534\",\"severity\":\"MAJOR\",\"line\":4},{\"rule\":\n- issue-backlog: {\"status\":\"READ\",\"issues\": {\"number\":920,\"title\":\"harmonicMean returns 0 for very small values (reciprocal overflow)\",\"matchedProbes\": \"harmonicMean\" },{\"number\":919,\"title\":\"sampleSkewness/sampleKurtosis return NaN at large scale\",\"matchedProbes\": \"sampleSkewness\",\"sampleKurtosis\" },{\"number\":918,\"title\":\"normalDistribution cumulative returns exactly 0/1 in tails; pdf returns 0 for large sd\",\"matchedProbes\": \"normalDistribution\" },{\"number\":917,\"title\":\"sampleCorrelation and linearRegression re\n- plan: {\"checks\": \"unit\",\"differential\" ,\"testsPreserved\":true,\"targets\":  ,\"previous\":{\"id\":\"59a76a67-1bdc-4bd9-a398-343351172d5b\",\"errors\":7},\"choice\":\"candidate\",\"qualityIssues\":22}\n- environment: {\"image\":\"sha256:10434b512cda4bf15161beb3b89f4919d081187fcb23604dcdfe084ecdde90a1\",\"stable\":\"f8bd4a794e49e342ccb86df69a5cc99ddb46825b\",\"candidate\":\"f8bd4a794e49e342ccb86df69a5cc99ddb46825b\"}\n- candidate: {\"tests\":true,\"findings\":  ,\"latencies\":  }\n- stable: {\"tests\":true,\"findings\":  ,\"latencies\":  }\n- investigate: {\"order\": \"candidate\",\"stable\" ,\"parallel\":1}\n- differential: {\"findings\": {\"source\":\"Differential\",\"severity\":\"error\",\"title\":\"harmonicMean differs on 13 inputs\",\"evidence\":\"{ \"file \": \"src/nightguard statistics adapter.mjs \", \"probe \": \"harmonicMean \", \"args \": 3000 , \"expected \": \"1.3e-320 \", \"actual \": \"actual=0; expected=1.3e-320; equal inputs=1.3e-320, n=10 \", \"repairFiles \":  \"src/harmonic mean.js \" }\"},{\"source\":\"Differential\",\"severity\":\"error\",\"title\":\"standardDeviation differs on 96 inputs\",\"evidence\":\"{ \"file \": \"src/nightguard statistics adapt\n- diagnosis: {\"findings\": {\"source\":\"Differential\",\"severity\":\"error\",\"title\":\"harmonicMean differs on 13 inputs\",\"evidence\":\"{ \"file \": \"src/nightguard statistics adapter.mjs \", \"probe \": \"harmonicMean \", \"args \": 3000 , \"expected \": \"1.3e-320 \", \"actual \": \"actual=0; expected=1.3e-320; equal inputs=1.3e-320, n=10 \", \"repairFiles \":  \"src/harmonic mean.js \" }\"},{\"source\":\"Differential\",\"severity\":\"error\",\"title\":\"standardDeviation differs on 96 inputs\",\"evidence\":\"{ \"file \": \"src/nightguard statistics adapt\n- triage: {\"choice\":\"engineering\"}\n- repair-1: {\"status\":\"DEFERRED BUDGET\"}\n- decision: {\"original\":\"HOLD\",\"gate\":\"OK\",\"proposed\":\"NOT EVALUATED\",\"merged\":\"NOT EVALUATED\",\"validBaseline\":true,\"humanReview\":true}\nTirion operations completed: 1. Token cost not measured.\n## Recovery and escalation\nSee summary.json for structured evidence, events.jsonl for the timeline. No changes merged.\n",
+  "chain": "fafbe9bd-c093-4ba4-ae9d-04126ee2e743",
+  "explorationBatch": 15,
+  "operations": {
+    "intelligence": {
+      "id": "349611bae2106f29de7ac64915a16f62e6ff3c59a96c1044d105de15648bb10e",
+      "fingerprint": "a19d6da1a387b80e3544835ba978ee950d9f09a3fe39a831ea04c18b6622fab2",
+      "target": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b",
+      "artifact": "summary.json#/results/intelligence",
+      "checksum": "9d8e0b6a3f5836a0b6293e16600c0e6fef5aae1c7255fdedde6e5c0b09673d74"
+    },
+    "issue-backlog": {
+      "id": "2f4c1d12b1fd486f7b578a14f4ec7f5d7236b60ef826c6029d70b602e3e78b9a",
+      "fingerprint": "a19d6da1a387b80e3544835ba978ee950d9f09a3fe39a831ea04c18b6622fab2",
+      "target": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b",
+      "artifact": "summary.json#/results/issue-backlog",
+      "checksum": "fc6b68005f7592481a5807d5adcd967f2ab377c1e4b07ed3227e0044b6f71085"
+    },
+    "plan": {
+      "id": "83b28017c5e18f2db606fb02d31cdeccfeaaaffb03794f92bfd5e8d55f8d856a",
+      "fingerprint": "a19d6da1a387b80e3544835ba978ee950d9f09a3fe39a831ea04c18b6622fab2",
+      "target": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b",
+      "artifact": "summary.json#/results/plan",
+      "checksum": "8d8c04c5d5cc84768373390a89cc3f1d1f654df5f299b90828786d27d40d95a6"
+    },
+    "environment": {
+      "id": "2e3647a098c290262b3948007d9fedf1ceedd2de89a5ceab4672897639ed4df7",
+      "fingerprint": "a19d6da1a387b80e3544835ba978ee950d9f09a3fe39a831ea04c18b6622fab2",
+      "target": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b",
+      "artifact": "summary.json#/results/environment",
+      "checksum": "d3c39a359d5e43e350219513f2b568a6760f2f1cc7be3f1ecbda6fc2c652bdf5"
+    },
+    "candidate": {
+      "id": "3f62049b77be718bf72274cd35abb49651425c3fac6be61917128362d4c21c28",
+      "fingerprint": "a19d6da1a387b80e3544835ba978ee950d9f09a3fe39a831ea04c18b6622fab2",
+      "target": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b",
+      "artifact": "summary.json#/results/candidate",
+      "checksum": "05a3e0392eba7d0d88065a83d95ba9685c09bec78960e004fd7cbf88bba4769e"
+    },
+    "stable": {
+      "id": "4310e2d068fc1319ad90605eeb8805a5eaa1f6de2d326ae10e37195044000224",
+      "fingerprint": "a19d6da1a387b80e3544835ba978ee950d9f09a3fe39a831ea04c18b6622fab2",
+      "target": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b",
+      "artifact": "summary.json#/results/stable",
+      "checksum": "05a3e0392eba7d0d88065a83d95ba9685c09bec78960e004fd7cbf88bba4769e"
+    },
+    "investigate": {
+      "id": "b09f78e3dd3967f8d588be6b8a485d508cdc09b2b411327361fa50166f3f73e3",
+      "fingerprint": "a19d6da1a387b80e3544835ba978ee950d9f09a3fe39a831ea04c18b6622fab2",
+      "target": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b",
+      "artifact": "summary.json#/results/investigate",
+      "checksum": "4fefa072c3dbb3fa559a3d45730d36f0d0c6021780c57fe259167a5ebcd098c3"
+    },
+    "differential": {
+      "id": "6ee45e8503c0fb796ef12dae523b4215dff8763af3eebea017a8bdb25af229a3",
+      "fingerprint": "a19d6da1a387b80e3544835ba978ee950d9f09a3fe39a831ea04c18b6622fab2",
+      "target": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b",
+      "artifact": "summary.json#/results/differential",
+      "checksum": "f1b9b6b820611bd23499aedfa4b798e37b479797b3cf07609b7b08f0a39f9b42"
+    },
+    "diagnosis": {
+      "id": "4de08875840cea33306e898907c2c7bc47cb68a4171b8f63c9c61c061630cc62",
+      "fingerprint": "a19d6da1a387b80e3544835ba978ee950d9f09a3fe39a831ea04c18b6622fab2",
+      "target": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b",
+      "artifact": "summary.json#/results/diagnosis",
+      "checksum": "ed2a47c57438e30b34db49da731f2617619a4e328b0b58a4a7d58cc7c90c2ac9"
+    },
+    "triage": {
+      "id": "3a5f5c0fd85c4225dd6b43dc854c85a84aca9330ea3d27c9e679e1af201dac97",
+      "fingerprint": "a19d6da1a387b80e3544835ba978ee950d9f09a3fe39a831ea04c18b6622fab2",
+      "target": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b",
+      "artifact": "summary.json#/results/triage",
+      "checksum": "a4ce78dd1d2b9f829c653d8c4d3b02bbba8f663d715c23d855bc2a30fb93a347"
+    },
+    "repair-1": {
+      "id": "696a89cb5ffab88690ce4143a029281a391cccd6c46135c7dc454dc0b9546719",
+      "fingerprint": "a19d6da1a387b80e3544835ba978ee950d9f09a3fe39a831ea04c18b6622fab2",
+      "target": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b",
+      "artifact": "summary.json#/results/repair-1",
+      "checksum": "0b06375b005e3372e8fc067b4a5c318634bbe2f83783917e0b3bd6ba9b28787f"
+    },
+    "decision": {
+      "id": "02a1b2d0350bad7c9501551066c4b5d6c679d114d6cd3d718fdc407e46a27a64",
+      "fingerprint": "a19d6da1a387b80e3544835ba978ee950d9f09a3fe39a831ea04c18b6622fab2",
+      "target": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b",
+      "artifact": "summary.json#/results/decision",
+      "checksum": "1301ebc8af1155e08f2ecdab6ca0537a7870d13bfea0164a5c65fd8355dcea81"
+    },
+    "report": {
+      "id": "beda46c425adf0418f87f81b34f822dd840ee0fb8cadbc5c1a0f07f8fe811cb6",
+      "fingerprint": "a19d6da1a387b80e3544835ba978ee950d9f09a3fe39a831ea04c18b6622fab2",
+      "target": "f8bd4a794e49e342ccb86df69a5cc99ddb46825b",
+      "artifact": "summary.json#/results/report",
+      "checksum": "140e9170fd0c197f6f58edd8f5fca0eb8038110a0dfc32dab6f97c0514b91f6d"
+    }
+  },
+  "build": "f7e3695cbc3c7ca6be36507d8b50bb702dbaacfbb9e730cef523ba77b5db72c6"
+}

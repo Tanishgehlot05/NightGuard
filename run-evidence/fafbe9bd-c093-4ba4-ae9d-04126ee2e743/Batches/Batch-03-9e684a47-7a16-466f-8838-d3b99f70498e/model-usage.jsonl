@@ -1,0 +1,4 @@
+{"time":"2026-12-23T09:03:47.504Z","event":"MODEL_SELECTED","provider":"gpt","model":"gpt-5.6-luna"}
+{"time":"2026-12-23T09:05:05.697Z","event":"MODEL_COMPLETED","provider":"gpt","model":"gpt-5.6-luna","requests":6,"input":52010,"output":2263}
+{"time":"2026-12-23T09:05:07.417Z","event":"MODEL_SELECTED","provider":"gpt","model":"gpt-5.6-luna"}
+{"time":"2026-12-23T09:06:06.103Z","event":"MODEL_COMPLETED","provider":"gpt","model":"gpt-5.6-luna","requests":4,"input":32377,"output":2505}
