@@ -3,7 +3,7 @@ import {verdict,html} from '../packages/report.js';
 import {redact,flags,allowed} from '../packages/repair.js';
 import {digest} from '../packages/repository.js';
 import {options} from '../packages/config.js';
-import {quality} from '../packages/quality.js';
+import {quality,scanArguments,scanQuality} from '../packages/quality.js';
 import {draft} from '../packages/github.js';
 
 const sha='1'.repeat(40),base='2'.repeat(40);
@@ -59,4 +59,12 @@ it('reuses the exact open draft instead of posting twice',async()=>{
   expect(fetch).toHaveBeenCalledTimes(3);
   responses({commit:{sha}});
   await expect(draft('owner/project','main',head,base,sha,true)).rejects.toThrow('advanced');
+});
+
+it('requires explicit safe source paths and exact revision for local scans',async()=>{
+  expect(scanArguments(sha,'target_project','org','src,index.js','test')).toContain('-Dsonar.scm.revision='+sha);
+  expect(()=>scanArguments(sha,'target_project','org','../src','test')).toThrow();
+  expect(()=>scanArguments('bad','target_project','org','src','test')).toThrow();
+  vi.stubEnv('TARGET_SONAR_LOCAL_SCAN','0');
+  expect(await scanQuality(sha,'/untrusted')).toEqual({gate:'UNAVAILABLE'});
 });

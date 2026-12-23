@@ -1,5 +1,8 @@
 import {z} from 'zod';
 import {networkError} from './cooldown.js';
+import {exec} from './repository.js';
+import {resolve,isAbsolute} from 'node:path';
+import {readFile,stat} from 'node:fs/promises';
 export type Gate='OK'|'ERROR'|'WARN'|'NONE'|'STALE'|'UNAVAILABLE';
 export type Quality={gate:Gate;analysis?:string;issues?:{rule:string;severity:string;line?:number}[]};
 const analyses=z.object({analyses:z.array(z.object({key:z.string().min(1),revision:z.string().optional()}))});
@@ -21,6 +24,36 @@ export async function quality(sha:string,branch=process.env.TARGET_SONAR_BRANCH,
     const open=await query('issues/search',{componentKeys:project,branch,resolved:'false',ps:'50'}).then(x=>issues.parse(x).issues).catch(error=>{const wait=networkError(error);if(wait)throw wait;return undefined;});
     if((await latest())?.key!==item.key) return {gate:'STALE'};
     return {gate,analysis:item.key,issues:open};
+  }catch(error){const wait=networkError(error);if(wait)throw wait;return {gate:'UNAVAILABLE'};}
+}
+// Optional private, unbound target project: scan only the operator-approved snapshot.
+// Free Cloud supports main-branch analysis, so record each isolated revision there.
+export function localScanEnabled(){return process.env.TARGET_SONAR_LOCAL_SCAN==='1';}
+export function scanArguments(sha:string,project:string,organization:string,sources:string,tests:string){
+  if(!/^[a-f0-9]{40}$/.test(sha)||!/^[-\w.:]+$/.test(project)||!/^[-\w]+$/.test(organization))throw Error('Invalid target scan identity');
+  const valid=(paths:string)=>paths.split(',').every(path=>/^[\w.-]+(?:\/[\w.-]+)*$/.test(path)&&!path.split('/').some(part=>part==='.'||part==='..'||part.startsWith('.')));
+  if(!valid(sources)||!valid(tests))throw Error('Invalid explicit scan paths');
+  return ['-Dsonar.host.url=https://sonarcloud.io',`-Dsonar.projectKey=${project}`,`-Dsonar.organization=${organization}`,`-Dsonar.scm.revision=${sha}`,`-Dsonar.sources=${sources}`,`-Dsonar.tests=${tests}`,'-Dsonar.qualitygate.wait=true','-Dsonar.qualitygate.timeout=180'];
+}
+export async function scanQuality(sha:string,path:string):Promise<Quality>{
+  const project=process.env.TARGET_SONAR_PROJECT,organization=process.env.TARGET_SONAR_ORGANIZATION,scanner=process.env.TARGET_SONAR_SCANNER,token=process.env.SONAR_TOKEN;
+  if(!localScanEnabled()||!project||!organization||!scanner||!isAbsolute(scanner)||!token||project===process.env.SONAR_PROJECT_KEY||process.env.TARGET_SONAR_BRANCH!=='main')return {gate:'UNAVAILABLE'};
+  try{
+    // Refuse to scan another repository into the NightGuard project.
+    const own=(await readFile(resolve('sonar-project.properties'),'utf8')).match(/^sonar\.projectKey=(.+)$/m)?.[1].trim();
+    if(!own||own.toLowerCase()===project.toLowerCase())return {gate:'UNAVAILABLE'};
+    // Do not load configuration controlled by the target repository.
+    if(await stat(resolve(path,'sonar-project.properties')).then(()=>true,()=>false))return {gate:'UNAVAILABLE'};
+    const args=scanArguments(sha,project,organization,process.env.TARGET_SONAR_SOURCES??'',process.env.TARGET_SONAR_TESTS??'');
+    const home=resolve('artifacts','sonar-cache');
+    try{
+      await exec(scanner,args,{cwd:path,env:{PATH:process.env.PATH,HOME:process.env.HOME,SONAR_TOKEN:token,SONAR_USER_HOME:home},timeout:360000,maxBuffer:4000000});
+    }catch(error){
+      const wait=networkError(error);if(wait)throw wait;
+      // Scanner returns nonzero when the actual gate fails; never turn another failure into success.
+      const failed=await quality(sha,'main',project);return failed.gate==='ERROR'?failed:{gate:'UNAVAILABLE'};
+    }
+    return await quality(sha,'main',project);
   }catch(error){const wait=networkError(error);if(wait)throw wait;return {gate:'UNAVAILABLE'};}
 }
 export async function github(root:string,sha:string){

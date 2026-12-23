@@ -7,7 +7,7 @@ import {Journal,file} from './journal.js';
 import {git,pin,snapshot,digest} from './repository.js';
 import {Sandbox,cleanup,imageId} from './sandbox.js';
 import {coordinate,type Task} from './omega.js';
-import {github,quality,type Quality} from './quality.js';
+import {github,quality,scanQuality,localScanEnabled,type Quality} from './quality.js';
 import {repair,type Attempt} from './repair.js';
 import {markdown,verdict} from './report.js';
 import {batchProbes} from './exploration.js';
@@ -74,7 +74,11 @@ export async function workflow(j:Journal,p:Operator,root:string){
       const stable=await pin(root,c.stable),candidate=await pin(root,c.candidate);
       if(stable===candidate&&c.checks.includes('differential')&&probes.some(probe=>(probe.referenceFile??probe.file)===probe.file&&(probe.referenceName??probe.name)===probe.name))throw Error('Equal revisions require independent reference adapters');
       const files=(await git(root,'diff','--no-ext-diff','--no-textconv','--name-only',stable,candidate,'--')).split('\n').filter(Boolean);
-      return {stable,candidate,files,count:files.length,caseName:r.historicalCase===undefined?undefined:p.history[r.historicalCase]?.name,quality:await quality(candidate),github:await github(root,candidate)};
+      let gate=await quality(candidate);
+      if(localScanEnabled()&&['STALE','UNAVAILABLE','NONE'].includes(gate.gate)){
+        const scanPath=dir+'/quality-baseline';await snapshot(root,candidate,scanPath);gate=await scanQuality(candidate,scanPath);
+      }
+      return {stable,candidate,files,count:files.length,caseName:r.historicalCase===undefined?undefined:p.history[r.historicalCase]?.name,quality:gate,github:await github(root,candidate)};
     }},
     {id:'issue-backlog',enabled:()=>!!p.issuesRepo,execute:()=>issueBacklog(p.issuesRepo,p.probes.map(probe=>probe.name))},
     {id:'plan',execute:async()=>{
@@ -120,7 +124,7 @@ export async function workflow(j:Journal,p:Operator,root:string){
       const findings=[...checked.findings,...await compare(path),...latency(checked)];
       if(c.checks.includes('differential')) findings.push(...(await env.discover(path,base,probes)).findings);
       if(c.checks.includes('mutation')) findings.push(...(await mutation(path)).findings);
-      const gate=await quality(sha,`nightguard/${r.id}-${i}`);
+      const gate=localScanEnabled()?await scanQuality(sha,path):await quality(sha,`nightguard/${r.id}-${i}`);
       const oldKeys=new Set(diagnosis().findings.map(findingKey));
       const selectedKeys=new Set((patch.selectedFindings??[]).map(findingKey));
       const selectedRemaining=findings.filter(f=>selectedKeys.has(findingKey(f)));
