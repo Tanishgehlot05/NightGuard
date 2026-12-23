@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import {networkError} from './cooldown.js';
 export type Gate='OK'|'ERROR'|'WARN'|'NONE'|'STALE'|'UNAVAILABLE';
 export type Quality={gate:Gate;analysis?:string;issues?:{rule:string;severity:string;line?:number}[]};
 const analyses=z.object({analyses:z.array(z.object({key:z.string().min(1),revision:z.string().optional()}))});
@@ -17,10 +18,10 @@ export async function quality(sha:string,branch=process.env.TARGET_SONAR_BRANCH,
     const item=await latest();
     if(item?.revision!==sha) return {gate:'STALE'};
     const gate=result.parse(await query('qualitygates/project_status',{analysisId:item.key})).projectStatus.status;
-    const open=await query('issues/search',{componentKeys:project,branch,resolved:'false',ps:'50'}).then(x=>issues.parse(x).issues).catch(()=>undefined);
+    const open=await query('issues/search',{componentKeys:project,branch,resolved:'false',ps:'50'}).then(x=>issues.parse(x).issues).catch(error=>{const wait=networkError(error);if(wait)throw wait;return undefined;});
     if((await latest())?.key!==item.key) return {gate:'STALE'};
     return {gate,analysis:item.key,issues:open};
-  }catch{return {gate:'UNAVAILABLE'};}
+  }catch(error){const wait=networkError(error);if(wait)throw wait;return {gate:'UNAVAILABLE'};}
 }
 export async function github(root:string,sha:string){
   const repo=process.env.TARGET_GITHUB;

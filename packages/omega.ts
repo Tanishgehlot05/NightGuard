@@ -1,5 +1,5 @@
 import {AgentWorkflowRunner,OmegaRuntime,ToolRegistry,ProviderRegistry,agentStep,chatCompletionsModel,defineWorkflow,inputStep,outputStep,tool,toolStep} from '@future-agi/omega-core';
-import {quotaError,type Cooldown} from './cooldown.js';
+import {recoverableError,deadlineReached,DeadlineReached,type Cooldown} from './cooldown.js';
 import {subscriptionFetch,model as subscriptionModel} from './subscription.js';
 import {z} from 'zod';
 import type {Journal} from './journal.js';
@@ -13,15 +13,16 @@ export async function coordinate(journal:Journal,tasks:Task[]){
   }
   const tools=new ToolRegistry();
   const providers=new ProviderRegistry();
-  const model=process.env.OMEGA_TIRION==='1' && r.chain===r.id?subscriptionModel:undefined;
+  const model=process.env.OMEGA_TIRION==='1' && (r.chain===r.id||r.historicalCase!==undefined)?subscriptionModel:undefined;
   const agents=model?[
     {id:'prioritizer',name:'Release planner',model,tools:[],instructions:'Choose which investigation should run first. Answer only stable or candidate. Favor stable if the change surface is large.'},
     {id:'reviewer',name:'Independent risk reviewer',model,tools:[],instructions:'From the counts of failures and warnings choose an escalation route. Answer only engineering, product, or quality. You do not approve a release.'}
   ]:[];
-  let waiting:Cooldown|undefined;
+  let waiting:Cooldown|DeadlineReached|undefined;
   async function guarded<T>(call:()=>Promise<T>){
     if(waiting)throw waiting;
-    try{return await call();}catch(error){waiting=waiting??quotaError(error);throw waiting??error;}
+    if(deadlineReached(r)){waiting=new DeadlineReached();throw waiting;}
+    try{return await call();}catch(error){waiting=waiting??recoverableError(error);throw waiting??error;}
   }
   if(model) providers.register(chatCompletionsModel({id:model,model,baseUrl:'https://tirion.invalid/v1',fetch:(url,init)=>guarded(()=>subscriptionFetch(url,init))}));
   const steps:Array<ReturnType<typeof inputStep>|ReturnType<typeof agentStep>|ReturnType<typeof toolStep>|ReturnType<typeof outputStep>>=[inputStep()];

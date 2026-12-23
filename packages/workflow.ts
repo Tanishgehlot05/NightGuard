@@ -10,6 +10,7 @@ import {coordinate,type Task} from './omega.js';
 import {github,quality,type Quality} from './quality.js';
 import {repair,type Attempt} from './repair.js';
 import {markdown,verdict} from './report.js';
+import {batchProbes} from './exploration.js';
 
 type Evidence=Awaited<ReturnType<Sandbox['investigate']>>;
 type Intel={stable:string;candidate:string;files:string[];quality:Quality};
@@ -22,6 +23,13 @@ function diagnose(items:Finding[]){
 }
 export async function workflow(j:Journal,p:Operator,root:string){
   const r=j.run, c=r.config, result=r.results;
+  const probes=r.explorationBatch===undefined?p.probes:batchProbes(p.probes,p.exploration!.batchSize,r.explorationBatch);
+  if(r.explorationBatch!==undefined&&!probes.length)throw Error('Exploration input space exhausted');
+  const priorFindings=async()=>{
+    if(r.explorationBatch===undefined)return new Set<string>();
+    const rows=await j.db`select state->'results'->'diagnosis'->'findings' as findings from shifts where state->>'chain'=${r.chain} and state->>'status'='COMPLETED' and state->>'id'<> ${r.id} and state->'results'->'intelligence'->>'candidate'=${intel().candidate} and state->'results' ? 'repair-1'`;
+    return new Set<string>(rows.flatMap(row=>(row.findings as Finding[]??[]).map(digest)));
+  };
   await cleanup(r.id);
   r.image??=await imageId(p.image);
   const env=new Sandbox(r.id,r.image,p.entry,c);
@@ -61,7 +69,7 @@ export async function workflow(j:Journal,p:Operator,root:string){
     {id:'intelligence',execute:async()=>{
       const stable=await pin(root,c.stable),candidate=await pin(root,c.candidate);
       const files=(await git(root,'diff','--no-ext-diff','--no-textconv','--name-only',stable,candidate,'--')).split('\n').filter(Boolean);
-      return {stable,candidate,files,count:files.length,quality:await quality(candidate),github:await github(root,candidate)};
+      return {stable,candidate,files,count:files.length,caseName:r.historicalCase===undefined?undefined:p.history[r.historicalCase]?.name,quality:await quality(candidate),github:await github(root,candidate)};
     }},
     {id:'plan',execute:async()=>{
       const [prior]=await j.db`select state->>'id' as id,state->'results'->'diagnosis'->'errors' as errors from shifts where state->>'status'='COMPLETED' and state->>'policy'=${r.policy} and state->'results'->'intelligence'->>'candidate'=${intel().candidate} order by updated desc limit 1`;
@@ -69,7 +77,7 @@ export async function workflow(j:Journal,p:Operator,root:string){
     }},
     {id:'environment',execute:async()=>{await materialize();return {image:r.image,stable:intel().stable,candidate:intel().candidate};}},
     {id:'investigate',execute:suite},
-    {id:'differential',enabled:()=>c.checks.includes('differential'),execute:()=>env.discover(target,base,p.probes)},
+    {id:'differential',enabled:()=>c.checks.includes('differential'),execute:async()=>({...await env.discover(target,base,probes),ranges:probes.map(({file,name,min,max})=>({file,name,min,max}))})},
     {id:'compatibility',enabled:()=>c.checks.includes('compatibility'),execute:async()=>({findings:await compare(target)})},
     {id:'mutation',enabled:()=>c.checks.includes('mutation'),execute:()=>mutation(target)},
     {id:'diagnosis',execute:async()=>diagnose([...candidate().findings,...latency(candidate()),...['compatibility','mutation','differential'].flatMap(k=>(result[k] as {findings:Finding[]}|undefined)?.findings??[])])},
@@ -81,9 +89,12 @@ export async function workflow(j:Journal,p:Operator,root:string){
   for(let i=1;i<=c.attempts;i++){
     tasks.push({id:`repair-${i}`,enabled:()=>validBaseline() && diagnosis().errors>0 && (i===1||verify(i-1)?.status==='REJECTED'),execute:async()=>{
       const feedback=JSON.stringify({failures:verify(i-1)?.reasons,issues:(verify(i-1)?.quality??intel().quality).issues?.slice(0,5)});
+      const previous=await priorFindings();
+      const novel=diagnosis().findings.filter(f=>f.severity!=='warning'&&!previous.has(digest(f)));
+      if(r.explorationBatch!==undefined&&!novel.length)return {status:'ALREADY_REVIEWED'};
       const permitted=p.editable.filter(x=>intel().files.includes(x));
       if(!permitted.length){await j.save(`repair-${i}`,'ESCALATED');return {status:'ESCALATED'};}
-      const findings=verify(i-1)?.findings.length?verify(i-1)!.findings:diagnosis().findings;
+      const findings=verify(i-1)?.findings.length?verify(i-1)!.findings:r.explorationBatch===undefined?diagnosis().findings:novel;
       const proposal=await repair(root,target,intel().candidate,permitted,findings,feedback,r.created);
       if(proposal.status!=='PROPOSED') await j.save(`repair-${i}`,'ESCALATED');
       return {...proposal,path:`artifacts/${proposal.id}/proposal`};
@@ -95,7 +106,7 @@ export async function workflow(j:Journal,p:Operator,root:string){
       await snapshot(root,sha,path);
       const checked=await env.investigate(path,base);
       const findings=[...checked.findings,...await compare(path),...latency(checked)];
-      if(c.checks.includes('differential')) findings.push(...(await env.discover(path,base,p.probes)).findings);
+      if(c.checks.includes('differential')) findings.push(...(await env.discover(path,base,probes)).findings);
       if(c.checks.includes('mutation')) findings.push(...(await mutation(path)).findings);
       const gate=await quality(sha,`nightguard/${r.id}-${i}`);
       const reasons=findings.map(f=>`${f.title}: ${f.evidence}`);

@@ -1,6 +1,6 @@
 import {unlink,mkdir,readFile,writeFile,readdir,mkdtemp} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
-import {Cooldown,quotaError} from './cooldown.js';
+import {Cooldown,recoverableError} from './cooldown.js';
 import {z} from 'zod';
 import {exec} from './repository.js';
 
@@ -27,7 +27,7 @@ export async function reserve(count:number,dir=folder()){
   const record=async(raw:string)=>{
     const result=JSON.parse(raw);
     if(result.exit_code!==0){
-      const wait=quotaError({stdout:raw});
+      const wait=recoverableError({stdout:raw});
       if(wait){
         // Only return slots when Tirion confirms no model work happened.
         if(result.model_steps===0 && result.usage?.turn?.input_tokens===0 && result.usage?.turn?.output_tokens===0){
@@ -47,7 +47,7 @@ export async function reserve(count:number,dir=folder()){
     return result;
   };
   return Object.assign(record,{failed:async(error:unknown):Promise<never>=>{
-    const wait=quotaError(error);
+    const wait=recoverableError(error);
     if(wait && error && typeof error==='object' && 'stdout' in error){
       try{
         const response=JSON.parse(String(error.stdout));

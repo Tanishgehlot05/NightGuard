@@ -11,8 +11,14 @@ export const options = z.object({
   hours: z.number().min(0).max(12)
 }).strict();
 export type Options = z.infer<typeof options>;
-export const sourcePath = z.string().regex(/^src\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:js|mjs|ts)$/).refine(x => !/(?:^|\/)(tests?|spec|__tests__)(\/|$)/i.test(x));
-export const operator = options.extend({probes:z.array(probe).max(12).default([]),repository:z.string().min(1), image:z.string().regex(/^[a-z0-9][a-zA-Z0-9._/:@-]+$/),entry:ref,editable:z.array(sourcePath).max(12)});
+const revision = z.string().regex(/^[a-f0-9]{40}$/);
+const historicalCase = z.object({name:z.string().regex(/^[a-z0-9-]{1,64}$/),stable:revision,candidate:revision}).strict()
+  .refine(item=>item.stable!==item.candidate,'Historical revisions must differ');
+const history = z.array(historicalCase).max(30).default([]).refine(cases=>
+  new Set(cases.map(item=>item.name)).size===cases.length &&
+  new Set(cases.map(item=>item.candidate)).size===cases.length,'Historical cases must be unique');
+export const sourcePath = z.string().regex(/^src\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:js|cjs|mjs|ts)$/).refine(x => !/(?:^|\/)(tests?|spec|__tests__)(\/|$)/i.test(x));
+export const operator = options.extend({history,exploration:z.object({batchSize:z.number().int().min(1).max(2000)}).strict().optional(),probes:z.array(probe).max(12).default([]),repository:z.string().min(1), image:z.string().regex(/^[a-z0-9][a-zA-Z0-9._/:@-]+$/),entry:ref,editable:z.array(sourcePath).max(12)});
 export type Operator = z.infer<typeof operator>;
 export function settings() {
   return operator.parse(parse(readFileSync(process.env.NIGHTGUARD_CONFIG || 'nightguard.config.yaml','utf8')));

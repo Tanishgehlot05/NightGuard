@@ -10,17 +10,18 @@ export interface Event {time:string;task:string;status:string;attempt:number;che
 export interface Run {
   id:string; created:string; config:Options; status:string; events:Event[];
   results:Record<string,unknown>; report?:string; checkpoint?:Checkpoint;
-  wait?:{since:number;until:number;reason:'subscription'|'budget'};
+  historicalCase?:number; explorationBatch?:number;
+  wait?:{since:number;until:number;reason:'subscription'|'budget'|'network'};
   build?:string; policy:string; version:number; chain:string; end?:number; retry:number;
   completed:Record<string,string>; image?:string; started?:string;
   operations?:Record<string,{id:string;fingerprint:string;target?:string;artifact:string;checksum:string}>;
 }
 export function policyId(p:Operator){
-  return digest([p.repository,p.probes,p.image,p.entry,p.editable,p.checks,p.attempts,p.parallel,process.env.OMEGA_TIRION,process.env.NIGHTGUARD_REQUEST_LIMIT,process.env.TARGET_GITHUB,process.env.TARGET_SONAR_PROJECT,process.env.TARGET_SONAR_BRANCH]);
+  return digest([p.repository,p.probes,p.image,p.entry,p.editable,p.checks,p.attempts,p.parallel,...(p.history.length?[p.history]:[]),...(p.exploration?[p.exploration]:[]),process.env.OMEGA_TIRION,process.env.NIGHTGUARD_REQUEST_LIMIT,process.env.TARGET_GITHUB,process.env.TARGET_SONAR_PROJECT,process.env.TARGET_SONAR_BRANCH]);
 }
 export function publicRun(run:Run){
   const {id,created,config,status,events,results,report,chain}=run;
-  return {id,created,config,status,events,results,report,chain,wait:run.wait,operations:run.operations,build:run.build};
+  return {id,created,config,status,events,results,report,chain,historicalCase:run.historicalCase,explorationBatch:run.explorationBatch,wait:run.wait,operations:run.operations,build:run.build};
 }
 export const now=()=>new Date().toISOString();
 export function fresh(config:Options,p:Operator,parent?:Run):Run {

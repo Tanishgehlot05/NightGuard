@@ -1,5 +1,5 @@
 import {it,expect,vi,afterEach} from 'vitest';
-import {Cooldown,quotaError,hold,resumeClock,uncertainRepair} from '../packages/cooldown.js';
+import {Cooldown,quotaError,hold,resumeClock,uncertainRepair,networkError,networkAvailable,deadlineReached,nextRetry} from '../packages/cooldown.js';
 import {fresh,Journal,type DB} from '../packages/journal.js';
 import {operator,defaults} from '../packages/config.js';
 import {coordinate} from '../packages/omega.js';
@@ -28,13 +28,14 @@ it('resumes an interrupted repair at its checkpoint without repeating prior work
  const tasks=[{id:'intelligence',execute:before},{id:'repair-1',execute:repair}];
  await expect(coordinate(j,tasks)).rejects.toBeInstanceOf(Cooldown);
  expect(uncertainRepair(r)).toBe(true);
- r.end=20000;
- hold(r,new Cooldown('subscription',10000),1000);
+ const deadline=Date.now()+20000;
+ r.end=deadline;
+ hold(r,new Cooldown('subscription',Date.now()+10000));
  await j.save('repair-1','QUOTA_STOP');
  const copy=journal(structuredClone(r));
  expect(uncertainRepair(copy.run)).toBe(false);
- resumeClock(copy.run,10000);
- expect(copy.run.end).toBe(29000);
+ resumeClock(copy.run);
+ expect(copy.run.end).toBe(deadline);
  await coordinate(copy,tasks);
  expect(before).toHaveBeenCalledTimes(1);
  expect(repair).toHaveBeenCalledTimes(2);
@@ -54,4 +55,43 @@ it('restores a real Omega agent step after a simulated subscription rejection',a
  await coordinate(copy,tasks);
  expect(copy.run.results.plan).toEqual({choice:'stable'});
  expect(first).toHaveBeenCalledTimes(1);
+});
+
+it('recognizes transient network errors but not authentication or safety denials',async()=>{
+ expect(networkError({cause:{code:'ENETUNREACH'}},1000)?.until).toBe(61000);
+ expect(networkError({stderr:'Authentication failed'})).toBeUndefined();
+ expect(networkError({stderr:'Content blocked by safety policy'})).toBeUndefined();
+ expect(await networkAvailable(vi.fn().mockRejectedValue(new TypeError('fetch failed')))).toBe(false);
+ expect(await networkAvailable(vi.fn().mockResolvedValue(new Response(null,{status:403})))).toBe(true);
+});
+it('keeps the fixed deadline on offline hold and recovery',()=>{
+ const run=fresh(defaults(p),p);run.end=60000;
+ hold(run,new Cooldown('network',100000),1000);
+ expect(run.status).toBe('WAITING_FOR_NETWORK');
+ expect(run.wait?.until).toBe(60000);expect(nextRetry(run,100000)).toBe(60000);
+ expect(deadlineReached(run,59999)).toBe(false);expect(deadlineReached(run,60000)).toBe(true);
+ resumeClock(run);expect(run.end).toBe(60000);expect(run.wait).toBeUndefined();
+});
+it('resumes Omega after a simulated network failure without repeating a completed task',async()=>{
+ vi.stubEnv('OMEGA_TIRION','0');
+ const j=journal(),first=vi.fn(async()=>({count:1}));
+ const work=vi.fn().mockRejectedValueOnce({cause:{code:'ENETUNREACH'}}).mockResolvedValue({status:'done'});
+ const tasks=[{id:'intelligence',execute:first},{id:'repair-1',execute:work}];
+ await expect(coordinate(j,tasks)).rejects.toMatchObject({reason:'network'});
+ hold(j.run,new Cooldown('network',Date.now()+60000));
+ await j.save('repair-1','NETWORK_STOP');
+ const copy=journal(structuredClone(j.run));expect(uncertainRepair(copy.run)).toBe(false);
+ resumeClock(copy.run);
+ await coordinate(copy,tasks);expect(first).toHaveBeenCalledTimes(1);expect(work).toHaveBeenCalledTimes(2);
+});
+
+it('does not start another workflow step after the fixed deadline',async()=>{
+ vi.stubEnv('OMEGA_TIRION','0');
+ const j=journal(),start=Date.now();
+ j.run.end=start+1000;
+ const clock=vi.spyOn(Date,'now').mockReturnValue(start);
+ const first=vi.fn(async()=>{clock.mockReturnValue(start+1001);return {count:1};});
+ const later=vi.fn(async()=>({}));
+ await expect(coordinate(j,[{id:'intelligence',execute:first},{id:'repair-1',execute:later}])).rejects.toThrow('Fixed work window expired');
+ expect(first).toHaveBeenCalledTimes(1);expect(later).not.toHaveBeenCalled();
 });

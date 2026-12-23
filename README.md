@@ -1,53 +1,146 @@
 # NightGuard
 
-**Every night, rehearse tomorrow’s release against yesterday’s failures.**
+**An overnight testing and repair assistant for your code.**
 
-NightGuard is a local release engineering application for comparing two authorized Git revisions. Passing a suite doesn’t necessarily mean a retry is safe, a previous client still works or a cancellation restores inventory. NightGuard runs the old incident manifest against both revisions and keeps the original verdict separate from an unmerged proposal.
+NightGuard checks software while you are away. Give it an approved Git repository, the versions and tests you want to compare, and the boundaries for any code changes. It runs checks in isolated Docker containers, finds reproducible differences, asks Tirion to propose fixes when appropriate, independently tests them, and leaves a morning report for you to review.
 
-**Development preview.** The local shop rehearsal and process-level recovery have run. A successful rehearsal is not release approval, and a scheduled shift is not evidence of six unattended hours. See [progress](PROGRESS.md) before relying on this for releases.
+It is a development preview, not an automatic production deployment system. Nothing is merged or pushed to the target without a separate operator action.
+
+## How it works
+
+1. **Inspect:** Pin a reference and candidate Git revision and identify changed source files.
+2. **Test:** Run the existing tests and configured checks independently for both versions.
+3. **Explore:** In recurring exploration mode, select fresh, non-overlapping input batches automatically from operator-approved probes.
+4. **Repair:** When there is a reproducible failure and sufficient evidence, use Tirion to propose a small change in an isolated local workspace.
+5. **Verify:** Independently run the tests again. Check SonarQube against the exact proposal revision; an unavailable or stale result is not a pass.
+6. **Report:** Keep a timestamped report and checkpoints in local persistent storage. Continue the scheduled shift without human input until the fixed deadline.
+
+Omega orchestrates the workflow and records progress; PostgreSQL persists checkpoints and work state. Tirion is the runtime coding agent. The worker can wait and resume when the model quota or network is temporarily unavailable. Waiting does not extend the fixed work window.
 
 ```mermaid
 flowchart LR
-  Console[Next.js console] --> API[Fastify / SSE]
-  API --> PG[(PostgreSQL)]
-  PG <--> Worker[Omega workflow]
-  Worker --> Git[Git snapshots]
-  Git --> Docker[Offline Docker rehearsals]
-  Docker --> Diagnosis
-  Diagnosis --> Tirion[Restricted Tirion worktree]
-  Tirion --> Verify[Independent Docker rerun]
-  Verify --> Cloud[SHA-bound SonarQube Cloud]
-  Cloud --> Report[Morning report]
-  Report --> Review[Operator-controlled draft review]
+  Repo[Approved Git repo] --> Omega[Omega worker]
+  Omega --> Tests[Docker tests and new input batches]
+  Tests --> Diagnose[Diagnose findings]
+  Diagnose --> Tirion[Local Tirion proposal]
+  Tirion --> Verify[Independent tests and SonarQube]
+  Verify --> Report[Morning report]
+  Omega <--> DB[(PostgreSQL checkpoints)]
 ```
 
-## Try the synthetic shop
+## Quick start: try the bundled sample
 
-Use Linux, Node 22.24, pnpm 12.30.1, Docker with Compose, Git, and a non-root account. See [setup](docs/SETUP.md) for credentials, storage and safe execution. For a fresh installation with no existing journal, `node scripts/init-local.mjs` creates a private `.env` with separate random `PG_PASSWORD` and `NIGHTGUARD_KEY` values and refuses overwrite. For an existing installation retain the original credentials. Never put service credentials in a browser.
+### 1. Prerequisites
 
-```sh
+- Linux, Git, Node.js 22.24+ and pnpm 12.30.1
+- Docker Engine with Docker Compose and sufficient free disk space
+- Tirion installed and authenticated if you want AI planning and repairs. The sample works without a model.
+
+Clone the repository, install dependencies and initialize local credentials:
+
+```bash
+git clone https://github.com/Tanishgehlot05/NightGuard.git
+cd NightGuard
 pnpm install --frozen-lockfile --store-dir .pnpm-store
 pnpm compile
+node scripts/init-local.mjs
 pnpm demo:seed
-docker compose up -d --wait journal
 docker build -f infrastructure/docker/Dockerfile -t nightguard-node:local .
-pnpm worker:resume
 ```
 
-In separate terminals from the same directory: `pnpm api`, `pnpm web`, then visit the local address printed by Next. Connect with the operator key. Choose `stable` and `candidate`, or use `pnpm shift` to enqueue the YAML defaults. The worker, not the browser, executes jobs. For production-mode UI use `pnpm build` then `pnpm --filter @nightguard/web start`. Compose runs the journal; worker and API are host processes, not containers with Docker socket access delegated to targets.
+Run the initializer and sample seeder for a fresh setup only. Never overwrite existing credentials or point the seeder at your real repository. Keep the generated `.env` private. See [local setup](docs/SETUP.md) for details.
 
-The [example](examples/ecommerce/README.md) is deliberately broken in the candidate. `demo:seed` creates a separate Git repository under ignored `artifacts/shop`; never point it at an existing checkout. The standalone shop supports PostgreSQL; rehearsals use disposable in-memory state. Configure a different approved target in `nightguard.local.yaml` via `NIGHTGUARD_CONFIG`. See [architecture](ARCHITECTURE.md) for its contract.
+### 2. Start the worker
 
-See the [single-repository guide](docs/SINGLE-REPO.md) for generated comparisons, model setup, usage controls and target constraints.
+Open Terminal 1 in the NightGuard folder. Use the sample exploration configuration:
 
-## What runs
+```bash
+export NIGHTGUARD_CONFIG="$PWD/nightguard.exploration.example.yaml"
+bash scripts/foreground.sh
+```
 
-- Omega orchestrates change intelligence, planning, environment creation, stable/candidate execution, diagnosis, scoped repairs, independent verification and reporting. Optional subscription-backed planner and reviewer steps receive counts only. Without a model this is a deterministic Omega tool workflow, not a demonstrated multi-agent AI run.
-- ReplayGuard checks prior HTTP sequences, TimeMachine compares OpenAPI, TestForge runs Stryker on changed source when enabled, ShadowDeploy compares paired request latencies. Warnings are not confirmed defects.
-- [Tirion](docs/TIRION.md) is the primary development tool and the only runtime code author. Development used Tirion with its configured OpenAI Codex model and Tirion subagents. Codex also contributed to integration, testing and preflight work. [Omega](docs/OMEGA.md) runs the workflow. [SonarQube](docs/SONARQUBE.md) must return a matching analysis; unavailable never means passed.
-- `pnpm shift --night` queues six hours of periodic local-ref rechecks and fresh reliability samples. Keep a single worker on the same build. Each batch has a separate ID and shares the chain ID. `pnpm export <first-run-id>` emits a restricted JSON projection. A scheduled window alone proves nothing about time spent working.
-- Stop the regular worker before `pnpm recovery:demo`; see [recovery](docs/RECOVERY.md). `pnpm recovery:test` uses the same process-level harness. `pnpm test` requires Docker and the built sandbox image; Vitest is confined to `tests/`, and the historical shop suite runs inside the sandbox. Other checks: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm coverage`, `pnpm build`.
+The script starts the local PostgreSQL journal and keeps the foreground worker alive. On Linux it also uses a sleep inhibitor; closing the terminal stops the worker.
 
-## Limits
+### 3. Run a short test first
 
-This is not a hardened multi-tenant service. No unattended push/merge, hosted OAuth, remote fetch scheduler, database fault injection, generated mutation-test validation, subscription balance lookup or automatic gate approval. The draft helper requires an already-pushed branch and explicit approval. Do not use employer or customer data. See [security](docs/SECURITY.md), [demo](docs/DEMO.md), [submission](docs/SUBMISSION.md) and [contributing](CONTRIBUTING.md). MIT licensed.
+Open Terminal 2 in the same folder:
+
+```bash
+export NIGHTGUARD_CONFIG="$PWD/nightguard.exploration.example.yaml"
+pnpm shift --explore
+```
+
+This queues one numerical exploration batch. The worker runs the tests and prints the run ID and status. The sample contains intentional functional bugs, so findings are expected. AI repairs are disabled in the example by default.
+
+To enable subscription-backed planning and repair, authenticate the Tirion `chatgpt` profile, set `OMEGA_TIRION=1` and a bounded `NIGHTGUARD_REQUEST_LIMIT` in the private `.env`, and set `attempts: 1` in a private copy of the config. Use the same copy in both terminals. See [Tirion](docs/TIRION.md) and the [single-repository guide](docs/SINGLE-REPO.md). Model usage may be subject to limits.
+
+### 4. Run the six-hour shift
+
+Only after the short test is verified and you've selected a suitable workload, run in Terminal 2:
+
+```bash
+pnpm shift --night --explore
+```
+
+The system automatically schedules separate distinct input batches, approximately every 15 minutes. Each batch reports its actual test counts, findings and repair status. No manual batch-by-batch prompting is needed. Keep the worker and computer running; press Ctrl+C to stop if necessary. If the input space runs out or work is blocked, NightGuard records that rather than inventing activity or extending the six-hour window.
+
+You can also use `pnpm shift --night` with a non-exploration configuration to monitor the same pinned revisions. Follow-up legacy monitoring batches are deterministic; they don't repeatedly call the repair agent.
+
+### 5. View results
+
+The terminal prints the run ID. The first run ID is also the chain ID. Inspect:
+
+- `runs/<run-id>/morning-report.md` — the individual batch report
+- `runs/<chain-id>/night-report.md` — cumulative exploration handover
+- `runs/<run-id>/events.jsonl` — timestamped events
+- `runs/<run-id>/summary.json` — structured results and verification
+- `pnpm export <first-run-id>` — a restricted chain evidence export in `submission/`
+
+Reports and Git proposals remain local. No report claims a passing gate when SonarQube has no matching analysis. A scheduled six-hour window by itself is not evidence of a completed six-hour run.
+
+Optional dashboard: open two more terminals, both using the same configuration, and run `pnpm api` and `pnpm web`. Open the local address printed by Next.js. Use the operator key securely. The dashboard is a view of the worker's actual state, not the worker itself.
+
+## Use NightGuard on your own project
+
+Clone or prepare an authorized repository in a separate folder. Copy `nightguard.exploration.example.yaml` to a private `nightguard.local.yaml` and edit its fields:
+
+| Setting | What it means |
+| --- | --- |
+| `repository` | Path to the separate approved Git checkout. |
+| `stable`, `candidate` | Reference and version to compare. |
+| `checks` | Unit tests and optional differential, replay, compatibility, mutation or resilience checks. |
+| `editable` | Explicit source files Tirion may change. Tests are not editable. |
+| `probes` | Pure named exports, bounded integer inputs and optional fixed arguments. |
+| `exploration.batchSize` | Number of new inputs per function per batch. |
+| `attempts`, `parallel` | Repair and execution limits. |
+| `image`, `entry` | Reviewed Docker image and optional app entry point for HTTP checks. |
+| `hours` | Set to zero for a short preflight; the `--night` flag selects six hours. |
+
+Set `NIGHTGUARD_CONFIG` to that same private config in every terminal and follow the quick start steps. Node.js projects using top-level `tests/*.test.js` (or .mjs/.cjs) are supported directly. For other structures or functions with complex argument types, supply an operator-reviewed test adapter and expected-result oracle. The current engine does not automatically mine all GitHub issues or generate meaningful test definitions for arbitrary repositories; those are future improvements.
+
+## What you can expect
+
+| Capability | Purpose |
+| --- | --- |
+| Unit testing | Catch existing functional regressions. |
+| Differential exploration | Compare new numeric inputs against a repeatable reference. |
+| Replay and compatibility | Check recorded API behavior and contract changes. |
+| Mutation and resilience | Detect weak tests and measured reliability regressions. |
+| Independent repair verification | Reject incorrect proposals, retain uncertain ones for review. |
+| Recovery | Resume saved steps after recoverable interruptions; record outages and expiry honestly. |
+
+See [architecture](ARCHITECTURE.md), [Omega](docs/OMEGA.md), [Tirion](docs/TIRION.md), [SonarQube](docs/SONARQUBE.md), [crash recovery](docs/RECOVERY.md), and [limitations and verification history](PROGRESS.md).
+
+## Development and evidence
+
+```bash
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm coverage
+pnpm build
+```
+
+The bundled fixture has verified real Docker comparisons, a real Tirion Luna Medium repair and an independent retest. The network-outage recovery and fixed deadline have controlled tests. SonarQube analysis of an unsubmitted target cannot be assumed; the project's own main branch must pass its unchanged quality gate at the submitted commit.
+
+NightGuard was built using Tirion with its configured model and subagents, Omega, and Codex for integration and verification. Licensed under MIT. No credentials, local run logs, generated repositories or caches are committed.

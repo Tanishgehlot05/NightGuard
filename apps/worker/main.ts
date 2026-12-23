@@ -1,19 +1,40 @@
-import {Cooldown,hold,resumeClock,uncertainRepair} from '../../packages/cooldown.js';
+import {Cooldown,hold,resumeClock,uncertainRepair,deadlineReached,nextRetry,networkAvailable,DeadlineReached} from '../../packages/cooldown.js';
 import {setTimeout as pause} from 'node:timers/promises';
 import {database,enqueue,fresh,Journal,now,policyId,type Run} from '../../packages/journal.js';
 import {defaults,settings,validate} from '../../packages/config.js';
 import {authorize} from '../../packages/repository.js';
 import {workflow} from '../../packages/workflow.js';
 import {cleanup} from '../../packages/sandbox.js';
-import {html} from '../../packages/report.js';
+import {html,nightMarkdown} from '../../packages/report.js';
 import {buildId} from '../../packages/build.js';
 import {file} from '../../packages/journal.js';
+import {batchProbes,explorationCapacity,explorationInterval,requiredBatches} from '../../packages/exploration.js';
 
 // Keep the operator’s umask. Private artifacts use explicit file modes.
 const build=await buildId();
 const policy=settings();
 const root=await authorize(policy);
 const db=await database();
+function historyRun(index:number,parent?:Run){
+  const item=policy.history[index];
+  if(!item)return;
+  const config={...defaults(policy),stable:item.stable,candidate:item.candidate,hours:0,start:now()};
+  const run=fresh(validate(config,policy),policy,parent);
+  run.historicalCase=index;
+  return run;
+}
+async function updateNight(r:Run,journal:Journal,nextDue?:string){
+  if(r.explorationBatch===undefined)return;
+  try{
+    const previous=await db`select state from shifts where state->>'chain'=${r.chain} and state->>'id'<>${r.id}`;
+    await file(r.chain,'night-report.md',nightMarkdown(previous.map(row=>row.state as Run),r,nextDue));
+  }catch{await journal.save('night-report','ESCALATED',null);}
+}
+async function expire(r:Run,journal:Journal){
+  r.status='WINDOW_ENDED';
+  await journal.save('shift','DEADLINE_REACHED',null);
+  await updateNight(r,journal);
+}
 async function execute(r:Run){
   const journal=new Journal(db,r);
   if((r.build && r.build!==build) || await buildId()!==build){
@@ -23,9 +44,17 @@ async function execute(r:Run){
   }
   r.build=build;
   const interrupted=r.status==='RUNNING'||!!r.wait;
-  resumeClock(r);
   r.started??=now();
   r.end??=Date.parse(r.started)+r.config.hours*3600000;
+  if(deadlineReached(r)){await expire(r,journal);return;}
+  if(r.wait?.reason==='network'&&!await networkAvailable()){
+    hold(r,new Cooldown('network',Date.now()+60000));
+    if(deadlineReached(r)){await expire(r,journal);return;}
+    const due=new Date(r.wait!.until).toISOString();
+    await journal.save('network','NETWORK_WAIT',due);
+    return;
+  }
+  resumeClock(r);
   r.status='RUNNING';
   await journal.save('shift',interrupted?'RECOVERED':'RUNNING');
   try{
@@ -35,23 +64,35 @@ async function execute(r:Run){
     await cleanup(r.id);
     await file(r.id,'report.html',html(r.report!));
     r.status='COMPLETED';
-    // Each monitoring sample is a separate pinned rehearsal; never repeat model repairs on a timer.
-    const start=new Date(Math.min(r.end,Date.now()+15*60000)).toISOString();
-    const next=r.end>Date.now()?fresh({...r.config,attempts:0,start},policy,r):undefined;
+    // Legacy monitoring stays deterministic; exploration retains conditional repair eligibility.
+    const start=new Date(Math.min(r.end,Date.now()+explorationInterval)).toISOString();
+    let next:Run|undefined;
+    if(r.historicalCase!==undefined) next=historyRun(r.historicalCase+1,r);
+    else if(r.end>Date.now()){
+      if(r.explorationBatch===undefined) next=fresh({...r.config,attempts:0,start},policy,r);
+      else if(policy.exploration && batchProbes(policy.probes,policy.exploration.batchSize,r.explorationBatch+1).length){
+        const intel=r.results.intelligence as {stable:string;candidate:string};
+        const verified=Object.entries(r.results).filter(([key,value])=>key.startsWith('verify-')&&(value as {status?:string}).status==='VERIFIED').at(-1)?.[1] as {sha?:string}|undefined;
+        next=fresh({...r.config,stable:intel.stable,candidate:verified?.sha??intel.candidate,start},policy,r);
+        next.explorationBatch=r.explorationBatch+1;
+      }else await journal.save('exploration-exhausted','ESCALATED',null);
+    }
     await journal.save('shift','COMPLETED',null,next);
+    await updateNight(r,journal,next?.config.start);
   }catch(error){
     await cleanup(r.id).catch(()=>undefined);
+    if(error instanceof DeadlineReached||deadlineReached(r)){await expire(r,journal);return;}
     if(error instanceof Cooldown){
       hold(r,error);
-      const due=new Date(error.until).toISOString();
+      const due=new Date(r.wait!.until).toISOString();
       const pending=r.events.findLast(e=>e.task.startsWith('repair-')&&e.status==='RUNNING'&&!r.completed[e.task]);
-      await journal.save(pending?.task??'subscription','QUOTA_STOP',due);
+      await journal.save(pending?.task??error.reason,error.reason==='network'?'NETWORK_STOP':'QUOTA_STOP',due);
       console.log(JSON.stringify({id:r.id,status:r.status,reason:error.reason,due}));
       return;
     }
     const uncertain=uncertainRepair(r);
     r.status=uncertain?'ESCALATED':++r.retry<=2?'RETRYING':'FAILED';
-    await journal.save('shift',r.status,r.status==='RETRYING'?new Date(Date.now()+30000*r.retry).toISOString():null);
+    await journal.save('shift',r.status,r.status==='RETRYING'?new Date(nextRetry(r,Date.now()+30000*r.retry)).toISOString():null);
   }
   console.log(JSON.stringify({id:r.id,status:r.status,time:now()}));
 }
@@ -75,9 +116,17 @@ async function tick(id?:string){
 try{
   const [command,id]=process.argv.slice(2);
   if(command==='start'){
+    const history=process.argv.includes('--history');
+    const night=process.argv.includes('--night');
+    const explore=process.argv.includes('--explore');
+    if(explore&&(history||!policy.exploration||policy.history.length||!policy.checks.includes('differential')||(!night&&policy.hours!==0)))throw Error('Exploration requires an approved differential policy and no historical backlog; use --night for recurring operation');
+    if(explore&&night&&explorationCapacity(policy.probes,policy.exploration!.batchSize)<requiredBatches(6))throw Error('Insufficient distinct approved inputs for the monitoring window');
+    if(night&&policy.history.length)throw Error('Use --history for a historical backlog or omit both flags for one case');
     const config=defaults(policy);
-    if(process.argv.includes('--night')) config.hours=6;
-    const run=fresh(validate(config,policy),policy);
+    if(night)config.hours=6;
+    const run=history?historyRun(0):fresh(validate(config,policy),policy);
+    if(!run)throw Error('No historical cases configured');
+    if(explore) run.explorationBatch=0;
     await enqueue(db,run);
     console.log(JSON.stringify({id:run.id,status:'PENDING'}));
   }else if(command==='once' && id){

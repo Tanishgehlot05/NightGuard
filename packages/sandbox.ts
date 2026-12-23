@@ -71,7 +71,13 @@ export class Sandbox {
   async investigate(path:string,baseline:string){
     const test=await this.testSuite(path);
     const tests=test.passed;
-    const findings:Finding[]=tests?[]:[{source:'node:test',title:'Baseline suite failed or empty',severity:'error',evidence:'Node tests failed: '+test.output.split('\n').filter(line=>line.startsWith('not ok')).slice(0,4).join(' ').slice(0,350)}];
+    const lines=test.output.split('\n');
+    const failures=lines.filter(line=>line.startsWith('not ok')).slice(0,4);
+    const diagnostics=lines.map(line=>line.trim())
+      .filter(line=>/^# Upstream: (Test number|Expected:|Actual:)/.test(line))
+      .slice(0,6).map(line=>line.replace('# Upstream: ',''));
+    const findings:Finding[]=tests?[]:[{source:'node:test',title:'Node suite failed or empty',severity:'error',
+      evidence:[...failures,...diagnostics].join(' ').slice(0,400)||`Test suite exited ${test.code}`}];
     const latencies:number[]=[];
     if(this.config.checks.includes('replay')||this.config.checks.includes('resilience')){
       const incidents=JSON.parse(await readFile(`${baseline}/incidents.json`,'utf8'));

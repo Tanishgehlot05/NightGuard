@@ -7,6 +7,6 @@ try{
   const rows=await db`select state from shifts where state->>'chain'=${id} order by updated`;
   if(!rows.length) throw Error('Unknown shift');
   await mkdir('submission',{recursive:true});
-  const evidence=rows.map(row=>row.state as Run).map(r=>({id:r.id,started:r.started,created:r.created,status:r.status,events:r.events,decision:r.results.decision,hashes:r.completed,image:r.image,build:r.build}));
+  const evidence=rows.map(row=>row.state as Run).map(r=>({id:r.id,started:r.started,created:r.created,status:r.status,explorationBatch:r.explorationBatch,differential:r.results.differential,events:r.events,decision:r.results.decision,hashes:r.completed,image:r.image,build:r.build}));
   await writeFile(`submission/${id}.json`,JSON.stringify(evidence,null,2));
 }finally{await db.end();}

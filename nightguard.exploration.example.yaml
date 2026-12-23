@@ -1,0 +1,15 @@
+# Authorized bundled sample only; no model repair is enabled until operator opts in.
+repository: artifacts/shop
+stable: stable
+candidate: candidate
+checks: [unit, differential]
+attempts: 0
+parallel: 1
+hours: 0
+image: nightguard-node:local
+entry: server.mjs
+editable: [src/checkout.mjs]
+exploration: {batchSize: 200}
+probes:
+  - {file: src/checkout.mjs, name: discounted, min: 0, max: 9999, args: [NIGHT10]}
+  - {file: src/checkout.mjs, name: validQuantity, min: -10, max: 100}

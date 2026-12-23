@@ -1,6 +1,6 @@
 # NightGuard progress
 
-Phase 1 / 2 — local rehearsal and process recovery verified. See the current record below; the original ledger is historical. Rules reviewed: build during event with Tirion, Omega agents, public licensed source, unchanged passing gate, six unattended hours, ≤3 min real crash demo and feedback form. No proof claimed.
+Local rehearsal, process recovery, recurring exploration, and fixed-deadline network retry are implemented. A six-hour qualifying run has not been completed. See the current record below; the original ledger is historical. Rules reviewed: build during event with Tirion, Omega agents, public licensed source, unchanged passing gate, six unattended hours, ≤3 min real crash demo and feedback form. No proof claimed.
 
 Plan: pin dependencies and snapshots → journal Omega checkpoints and operations → compare disposable releases → delegate scoped changes to Tirion → independently rerun checks and bind Sonar to SHA → prepare review and report → kill/restart tests → monitoring and UI.
 
@@ -16,3 +16,11 @@ Setup record reports Node 22.24, pnpm 12, Omega 1.9, Docker, Tirion and automati
 ## Subscription and discovery preflight
 
 Two real GPT-5.6 Luna advisory calls via Tirion returned candidate and engineering in the Omega smoke test. Independent Docker differential checks detected the coupon and quantity boundaries across 10,111 inputs. Prior process verification used a different build. No six-hour qualification claim. The submission gate must be checked on the actual submitted revision.
+
+
+## Recurring exploration and outage recovery (Dec 23)
+
+- Generic exploration mode partitions approved input domains into distinct, durable batches; a single short preflight is available. The existing historical-test and periodic-monitoring modes remain separate.
+- Controlled local fixture: 311 real inputs compared and 95 mismatches found; 200 distinct inputs in a later window revealed another intentional regression. A real Luna Medium repair independently passed the unit and differential checks for its batch. The target SonarQube analysis was unavailable, so the proposal was escalated rather than approved. Model usage: five actual requests and eight reservations. No target changes were merged or pushed.
+- A cumulative report was produced for both local preflights. Network loss and recovery were tested through controlled error injection, with a fixed cutoff and no repeat of completed Omega steps. This is not a live internet outage test.
+- 39 unit tests, compilation and lint passed locally; six-hour execution and target-specific setup still require verification. Do not misrepresent preparation or historical fixtures as a qualifying overnight run.
