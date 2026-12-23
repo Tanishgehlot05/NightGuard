@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {batchProbes,explorationCapacity,requiredBatches} from '../packages/exploration.js';
-import {probe} from '../packages/discovery.js';
+import {probe,referenceProbe,findingProbe,compare} from '../packages/discovery.js';
 import {nightMarkdown} from '../packages/report.js';
 import type {Run} from '../packages/journal.js';
 describe('bounded recurring numerical exploration',()=>{
@@ -26,4 +26,17 @@ it('reports only completed observed comparisons, and never claims a short run me
  expect(report).toContain('actual comparisons: 230');
  expect(report).toContain('full duration not established');
  expect(report).toContain('FAILED');
+});
+
+import {issueBacklog} from '../packages/issue-backlog.js';
+it('supports an independent reference adapter and maps evidence to a named probe',()=>{
+ const p=probe.parse({file:'src/cases.js',name:'harmonicMean',referenceName:'expectedHarmonicMean',repairFiles:['src/harmonic_mean.js'],min:0,max:1});
+ expect(referenceProbe(p).name).toBe('expectedHarmonicMean');
+ expect(findingProbe(compare(p,[1,2],[1,0])[0])).toBe('harmonicMean');
+});
+it('reads public issue titles as data and matches configured test domains',async()=>{
+ const f=async()=>Response.json([{number:1,title:'harmonicMean underflows',state:'open'},{number:2,title:'documentation',state:'open'},{number:3,title:'Pull request',state:'open',pull_request:{}}]);
+ const result=await issueBacklog('example/repo',['harmonicMean'],f);
+ expect(result.issues).toHaveLength(2);
+ expect(result.issues[0]?.matchedProbes).toEqual(['harmonicMean']);
 });

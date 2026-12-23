@@ -32,3 +32,17 @@ it('releases a confirmed zero-work quota refusal without charging another repair
   expect((await balance(dir)).reserved).toBe(0);
  }finally{vi.unstubAllEnvs();await rm(dir,{recursive:true});}
 });
+
+import {configuredRoutes,usableRoutes,canFallback} from '../packages/subscription.js';
+import {Cooldown} from '../packages/cooldown.js';
+it('uses GPT first, temporarily switches on quota and returns to GPT after reset',()=>{
+ vi.stubEnv('NIGHTGUARD_REQUEST_LIMIT','24');vi.stubEnv('NIGHTGUARD_GEMINI_FALLBACK','1');vi.stubEnv('NIGHTGUARD_GEMINI_REQUEST_LIMIT','12');
+ try{
+  const routes=configuredRoutes();expect(routes.map(x=>x.id)).toEqual(['gpt','gemini']);
+  expect(usableRoutes(routes,{gpt:1000},500).map(x=>x.id)).toEqual(['gemini']);
+  expect(usableRoutes(routes,{gpt:1000},1000).map(x=>x.id)).toEqual(['gpt','gemini']);
+  expect(canFallback(new Cooldown('subscription',1000))).toBe(true);
+  expect(canFallback(new Cooldown('network',1000))).toBe(false);
+  expect(canFallback(new Error('safety restriction'))).toBe(false);
+ }finally{vi.unstubAllEnvs();}
+});

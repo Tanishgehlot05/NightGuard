@@ -1,4 +1,4 @@
-import {compare,script,type Probe} from './discovery.js';
+import {compare,script,referenceProbe,type Probe} from './discovery.js';
 import {statfs} from 'node:fs/promises';
 import {readFile,readdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -49,15 +49,16 @@ export class Sandbox {
   async discover(path:string,base:string,probes:Probe[]){
     const findings:Finding[]=[];
     for(const p of probes){
-      const run=async(dir:string)=>{
-        const out=await this.once(dir,['--input-type=module','-e',script,'--',JSON.stringify(p)],30000);
+      const run=async(dir:string,probe:Probe=p)=>{
+        const out=await this.once(dir,['--input-type=module','-e',script,'--',JSON.stringify(probe)],30000);
         if(out.code!==0)throw Error('Probe execution failed');
         const values=JSON.parse(out.output);
         if(!Array.isArray(values))throw Error('Invalid probe output');
         return values;
       };
-      const expected=await run(base);
-      if(compare(p,expected,await run(base)).length)throw Error('Unstable reference');
+      const reference=referenceProbe(p);
+      const expected=await run(base,reference);
+      if(compare(p,expected,await run(base,reference)).length)throw Error('Unstable reference');
       findings.push(...compare(p,expected,await run(path)));
     }
     return {findings,inputs:probes.reduce((n,p)=>n+p.max-p.min+1,0)};

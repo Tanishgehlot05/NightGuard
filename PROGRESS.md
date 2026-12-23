@@ -24,3 +24,10 @@ Two real GPT-5.6 Luna advisory calls via Tirion returned candidate and engineeri
 - Controlled local fixture: 311 real inputs compared and 95 mismatches found; 200 distinct inputs in a later window revealed another intentional regression. A real Luna Medium repair independently passed the unit and differential checks for its batch. The target SonarQube analysis was unavailable, so the proposal was escalated rather than approved. Model usage: five actual requests and eight reservations. No target changes were merged or pushed.
 - A cumulative report was produced for both local preflights. Network loss and recovery were tested through controlled error injection, with a fixed cutoff and no repeat of completed Omega steps. This is not a live internet outage test.
 - 39 unit tests, compilation and lint passed locally; six-hour execution and target-specific setup still require verification. Do not misrepresent preparation or historical fixtures as a qualifying overnight run.
+
+
+## Independent reference adapter and model fallback
+
+- The operator-owned projection of Simple Statistics at upstream revision bfd6fa3 contains unmodified upstream source. Its 78 offline-compatible Node test modules (364 tests) passed; five modules using the random-js development dependency were excluded and not claimed as tested. Two distinct comparison windows reproduced genuine numerical issues; the refined eight-domain preflight compared 1,600 inputs and matched six current public GitHub issue numbers. This preflight used deterministic checks without AI repair.
+- The core supports separately defined reference exports, explicit per-probe edit mappings, read-only issue context, one newly observed repair domain at a time, and deterministic testing after local model budget exhaustion. A scoped fix can pass functional verification while unrelated known failures remain; that is not full release approval.
+- A Google Gemini free-tier fallback profile was verified using Gemini 3.5 Flash-Lite. Gemini 3.8 Flash was temporarily unavailable. Provider routing respects each configured cap and recorded reset time. No six-hour run has begun.

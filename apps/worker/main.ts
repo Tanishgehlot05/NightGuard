@@ -6,6 +6,7 @@ import {authorize} from '../../packages/repository.js';
 import {workflow} from '../../packages/workflow.js';
 import {cleanup} from '../../packages/sandbox.js';
 import {html,nightMarkdown} from '../../packages/report.js';
+import {modelUsageReport} from '../../packages/subscription.js';
 import {buildId} from '../../packages/build.js';
 import {file} from '../../packages/journal.js';
 import {batchProbes,explorationCapacity,explorationInterval,requiredBatches} from '../../packages/exploration.js';
@@ -27,7 +28,8 @@ async function updateNight(r:Run,journal:Journal,nextDue?:string){
   if(r.explorationBatch===undefined)return;
   try{
     const previous=await db`select state from shifts where state->>'chain'=${r.chain} and state->>'id'<>${r.id}`;
-    await file(r.chain,'night-report.md',nightMarkdown(previous.map(row=>row.state as Run),r,nextDue));
+    const earlier=previous.map(row=>row.state as Run);
+    await file(r.chain,'night-report.md',nightMarkdown(earlier,r,nextDue)+await modelUsageReport([...earlier.map(run=>run.id),r.id]));
   }catch{await journal.save('night-report','ESCALATED',null);}
 }
 async function expire(r:Run,journal:Journal){

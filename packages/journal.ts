@@ -17,7 +17,7 @@ export interface Run {
   operations?:Record<string,{id:string;fingerprint:string;target?:string;artifact:string;checksum:string}>;
 }
 export function policyId(p:Operator){
-  return digest([p.repository,p.probes,p.image,p.entry,p.editable,p.checks,p.attempts,p.parallel,...(p.history.length?[p.history]:[]),...(p.exploration?[p.exploration]:[]),process.env.OMEGA_TIRION,process.env.NIGHTGUARD_REQUEST_LIMIT,process.env.TARGET_GITHUB,process.env.TARGET_SONAR_PROJECT,process.env.TARGET_SONAR_BRANCH]);
+  return digest([p.repository,p.probes,p.image,p.entry,p.editable,p.checks,p.attempts,p.parallel,...(p.history.length?[p.history]:[]),...(p.exploration?[p.exploration]:[]),...(p.issuesRepo?[p.issuesRepo]:[]),process.env.OMEGA_TIRION,process.env.NIGHTGUARD_REQUEST_LIMIT,...(process.env.NIGHTGUARD_GEMINI_FALLBACK==='1'?[process.env.NIGHTGUARD_GEMINI_FALLBACK,process.env.NIGHTGUARD_GEMINI_MODEL,process.env.NIGHTGUARD_GEMINI_REQUEST_LIMIT]:[]),process.env.TARGET_GITHUB,process.env.TARGET_SONAR_PROJECT,process.env.TARGET_SONAR_BRANCH]);
 }
 export function publicRun(run:Run){
   const {id,created,config,status,events,results,report,chain}=run;

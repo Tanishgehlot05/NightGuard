@@ -24,7 +24,7 @@ export async function coordinate(journal:Journal,tasks:Task[]){
     if(deadlineReached(r)){waiting=new DeadlineReached();throw waiting;}
     try{return await call();}catch(error){waiting=waiting??recoverableError(error);throw waiting??error;}
   }
-  if(model) providers.register(chatCompletionsModel({id:model,model,baseUrl:'https://tirion.invalid/v1',fetch:(url,init)=>guarded(()=>subscriptionFetch(url,init))}));
+  if(model) providers.register(chatCompletionsModel({id:model,model,baseUrl:'https://tirion.invalid/v1',fetch:(url,init)=>guarded(()=>subscriptionFetch(url,init,r.id))}));
   const steps:Array<ReturnType<typeof inputStep>|ReturnType<typeof agentStep>|ReturnType<typeof toolStep>|ReturnType<typeof outputStep>>=[inputStep()];
   for(const task of tasks){
     const name=task.id.replaceAll('-','_');

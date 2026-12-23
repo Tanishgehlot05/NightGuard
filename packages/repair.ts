@@ -1,5 +1,5 @@
 import {recoverableError} from './cooldown.js';
-import {reserve,route,repairLimit} from './subscription.js';
+import {routedTirion,route,repairLimit} from './subscription.js';
 import {cp,readFile,writeFile,mkdir,chmod,lstat} from 'node:fs/promises';
 import {dirname,resolve} from 'node:path';
 import {randomUUID} from 'node:crypto';
@@ -13,15 +13,16 @@ export function redact(text:string){
 export function allowed(paths:string[],permit:string[]){
   return paths.length>0 && paths.every(p=>sourcePath.safeParse(p).success && permit.includes(p));
 }
-export function flags(prompt:string){
-  return [...route,'--ephemeral','--no-subagents','--no-memory-auto-save','--access','workspace','--shell-sandbox','required','--allow-tool','read_slice','--allow-tool','apply_patch','--prompt-permission-mode','fail-on-ask','--max-model-requests',String(repairLimit),'--timeout','480','--format','result-json','--prompt',prompt];
+export function flags(prompt:string,providerFlags=route){
+  return [...providerFlags,'--ephemeral','--no-subagents','--no-memory-auto-save','--access','workspace','--shell-sandbox','required','--allow-tool','read_slice','--allow-tool','apply_patch','--prompt-permission-mode','fail-on-ask','--max-model-requests',String(repairLimit),'--timeout','480','--format','result-json','--prompt',prompt];
 }
 export interface Attempt {id:string;path:string;status:string;files:string[];exit:number|null;started:string;ended:string;sha?:string;instructions:string;summary?:string}
 const identity={GIT_AUTHOR_NAME:'NightGuard',GIT_COMMITTER_NAME:'NightGuard',GIT_AUTHOR_EMAIL:'nightguard@example.invalid',GIT_COMMITTER_EMAIL:'nightguard@example.invalid'};
-export async function repair(root:string,base:string,sha:string,permit:string[],findings:Finding[],feedback:string,created:string):Promise<Attempt>{
+export async function repair(root:string,base:string,sha:string,permit:string[],findings:Finding[],feedback:string,created:string,runId?:string):Promise<Attempt>{
   if(process.env.NIGHTGUARD_CHILD || !allowed(permit,permit)) throw Error('Repair policy denied');
   const id=randomUUID(), started=new Date().toISOString();
-  const home=resolve('artifacts',id),repo=home+'/scratch',work=home+'/work',path=home+'/proposal';
+  const home=resolve('artifacts',id),repo=home+'/scratch',path=home+'/proposal';
+  let work=home+'/work',invocations=0;
   await mkdir(repo,{recursive:true,mode:0o700});
   await git(repo,'init');
   for(const file of permit){
@@ -41,9 +42,12 @@ export async function repair(root:string,base:string,sha:string,permit:string[],
   if(args.some(a=>a.startsWith('--')&&!help.includes(a))) throw Error('Unsupported installed Tirion flags');
   const finish=(status:string,exit:number|null,files:string[]=[]):Attempt=>({id,path,status,files,exit,started,ended:new Date().toISOString(),instructions});
   try{
-    const record=await reserve(repairLimit);
-    const response=await exec('tirion',args,{cwd:work,timeout:500000,maxBuffer:8000000,env:{PATH:process.env.PATH,HOME:process.env.HOME,NIGHTGUARD_CHILD:'1'}}).catch(record.failed);
-    if(!await record(response.stdout)) return finish('INVALID_OUTPUT',0);
+    const response=await routedTirion(repairLimit,async providerFlags=>{
+      // A quota failure can leave partial edits. The fallback always receives a new clean worktree.
+      if(invocations++){work=home+'/work-'+randomUUID();await git(repo,'worktree','add','--detach',work,'HEAD');}
+      return exec('tirion',flags(prompt,providerFlags),{cwd:work,timeout:500000,maxBuffer:8000000,env:{PATH:process.env.PATH,HOME:process.env.HOME,NIGHTGUARD_CHILD:'1'}});
+    },runId);
+    if(!response) return finish('INVALID_OUTPUT',0);
   }catch(e){const limit=recoverableError(e);if(limit)throw limit;return finish('WORKER_FAILED',e && typeof e==='object' && 'code' in e && typeof e.code==='number'?e.code:null);}
   const files=(await git(work,'diff','--no-ext-diff','--name-only','HEAD')).split('\n').filter(Boolean);
   const extra=await git(work,'ls-files','--others');

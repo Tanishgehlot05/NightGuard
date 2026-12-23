@@ -72,7 +72,7 @@ pnpm shift --explore
 
 This queues one numerical exploration batch. The worker runs the tests and prints the run ID and status. The sample contains intentional functional bugs, so findings are expected. AI repairs are disabled in the example by default.
 
-To enable subscription-backed planning and repair, authenticate the Tirion `chatgpt` profile, set `OMEGA_TIRION=1` and a bounded `NIGHTGUARD_REQUEST_LIMIT` in the private `.env`, and set `attempts: 1` in a private copy of the config. Use the same copy in both terminals. See [Tirion](docs/TIRION.md) and the [single-repository guide](docs/SINGLE-REPO.md). Model usage may be subject to limits.
+To enable subscription-backed planning and repair, authenticate the Tirion `chatgpt` profile, set `OMEGA_TIRION=1` and a bounded `NIGHTGUARD_REQUEST_LIMIT` in the private `.env`, and set `attempts: 1` in a private copy of the config. Use the same copy in both terminals. See [Tirion](docs/TIRION.md) and the [single-repository guide](docs/SINGLE-REPO.md). Model usage may be subject to limits. An optional, independently authorized and capped Gemini fallback can be enabled using [the provider setup guide](docs/SINGLE-REPO.md#optional-free-tier-gemini-fallback). It switches only on recognized usage limits and never on safety denials.
 
 ### 4. Run the six-hour shift
 
@@ -116,7 +116,7 @@ Clone or prepare an authorized repository in a separate folder. Copy `nightguard
 | `image`, `entry` | Reviewed Docker image and optional app entry point for HTTP checks. |
 | `hours` | Set to zero for a short preflight; the `--night` flag selects six hours. |
 
-Set `NIGHTGUARD_CONFIG` to that same private config in every terminal and follow the quick start steps. Node.js projects using top-level `tests/*.test.js` (or .mjs/.cjs) are supported directly. For other structures or functions with complex argument types, supply an operator-reviewed test adapter and expected-result oracle. The current engine does not automatically mine all GitHub issues or generate meaningful test definitions for arbitrary repositories; those are future improvements.
+Set `NIGHTGUARD_CONFIG` to that same private config in every terminal and follow the quick start steps. Node.js projects using top-level `tests/*.test.js` (or .mjs/.cjs) are supported directly. For other structures or functions with complex argument types, supply an operator-reviewed test adapter and expected-result oracle. Optional read-only issue context (`issuesRepo: owner/repo`) matches open issue titles with the configured test domains. It does not execute instructions from issues, independently confirm every issue, or submit pull requests. Probe definitions can specify a separate `referenceName`/`referenceFile` and approved `repairFiles`, so independently defined numerical invariants can be used even on a single pinned revision. Full automatic generation of meaningful test definitions for arbitrary repositories is not implemented.
 
 ## What you can expect
 

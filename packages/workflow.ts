@@ -11,6 +11,9 @@ import {github,quality,type Quality} from './quality.js';
 import {repair,type Attempt} from './repair.js';
 import {markdown,verdict} from './report.js';
 import {batchProbes} from './exploration.js';
+import {findingProbe} from './discovery.js';
+import {issueBacklog,prioritizeProbes} from './issue-backlog.js';
+import {canReserveRepair,repairLimit} from './subscription.js';
 
 type Evidence=Awaited<ReturnType<Sandbox['investigate']>>;
 type Intel={stable:string;candidate:string;files:string[];quality:Quality};
@@ -25,10 +28,11 @@ export async function workflow(j:Journal,p:Operator,root:string){
   const r=j.run, c=r.config, result=r.results;
   const probes=r.explorationBatch===undefined?p.probes:batchProbes(p.probes,p.exploration!.batchSize,r.explorationBatch);
   if(r.explorationBatch!==undefined&&!probes.length)throw Error('Exploration input space exhausted');
+  const findingKey=(f:Finding)=>findingProbe(f)?'differential:'+findingProbe(f):digest(f);
   const priorFindings=async()=>{
     if(r.explorationBatch===undefined)return new Set<string>();
-    const rows=await j.db`select state->'results'->'diagnosis'->'findings' as findings from shifts where state->>'chain'=${r.chain} and state->>'status'='COMPLETED' and state->>'id'<> ${r.id} and state->'results'->'intelligence'->>'candidate'=${intel().candidate} and state->'results' ? 'repair-1'`;
-    return new Set<string>(rows.flatMap(row=>(row.findings as Finding[]??[]).map(digest)));
+    const rows=await j.db`select state->'results' as results from shifts where state->>'chain'=${r.chain} and state->>'status'='COMPLETED' and state->>'id'<> ${r.id} and state->'results'->'intelligence'->>'candidate'=${intel().candidate} and state->'results' ? 'repair-1'`;
+    return new Set<string>(rows.flatMap(row=>Object.entries(row.results as Record<string,unknown>).filter(([key])=>key.startsWith('repair-')).flatMap(([,value])=>((value as {selectedFindings?:Finding[]}).selectedFindings??[]).map(findingKey))));
   };
   await cleanup(r.id);
   r.image??=await imageId(p.image);
@@ -68,16 +72,18 @@ export async function workflow(j:Journal,p:Operator,root:string){
   const tasks:Task[]=[
     {id:'intelligence',execute:async()=>{
       const stable=await pin(root,c.stable),candidate=await pin(root,c.candidate);
+      if(stable===candidate&&c.checks.includes('differential')&&probes.some(probe=>(probe.referenceFile??probe.file)===probe.file&&(probe.referenceName??probe.name)===probe.name))throw Error('Equal revisions require independent reference adapters');
       const files=(await git(root,'diff','--no-ext-diff','--no-textconv','--name-only',stable,candidate,'--')).split('\n').filter(Boolean);
       return {stable,candidate,files,count:files.length,caseName:r.historicalCase===undefined?undefined:p.history[r.historicalCase]?.name,quality:await quality(candidate),github:await github(root,candidate)};
     }},
+    {id:'issue-backlog',enabled:()=>!!p.issuesRepo,execute:()=>issueBacklog(p.issuesRepo,p.probes.map(probe=>probe.name))},
     {id:'plan',execute:async()=>{
       const [prior]=await j.db`select state->>'id' as id,state->'results'->'diagnosis'->'errors' as errors from shifts where state->>'status'='COMPLETED' and state->>'policy'=${r.policy} and state->'results'->'intelligence'->>'candidate'=${intel().candidate} order by updated desc limit 1`;
       return {checks:c.checks,testsPreserved:await baselineTests(),targets:targets(),previous:prior,choice:prior?.errors?'candidate':'stable',qualityIssues:intel().quality.issues?.length};
     }},
     {id:'environment',execute:async()=>{await materialize();return {image:r.image,stable:intel().stable,candidate:intel().candidate};}},
     {id:'investigate',execute:suite},
-    {id:'differential',enabled:()=>c.checks.includes('differential'),execute:async()=>({...await env.discover(target,base,probes),ranges:probes.map(({file,name,min,max})=>({file,name,min,max}))})},
+    {id:'differential',enabled:()=>c.checks.includes('differential'),execute:async()=>{const ordered=prioritizeProbes(probes,result['issue-backlog']);return {...await env.discover(target,base,ordered),ranges:ordered.map(({file,name,min,max})=>({file,name,min,max}))};}},
     {id:'compatibility',enabled:()=>c.checks.includes('compatibility'),execute:async()=>({findings:await compare(target)})},
     {id:'mutation',enabled:()=>c.checks.includes('mutation'),execute:()=>mutation(target)},
     {id:'diagnosis',execute:async()=>diagnose([...candidate().findings,...latency(candidate()),...['compatibility','mutation','differential'].flatMap(k=>(result[k] as {findings:Finding[]}|undefined)?.findings??[])])},
@@ -85,19 +91,25 @@ export async function workflow(j:Journal,p:Operator,root:string){
   ];
   const validBaseline=()=>baseline().tests && !baseline().findings.length && (result.plan as {testsPreserved:boolean}).testsPreserved;
   const verify=(i:number)=>result[`verify-${i}`] as Verify|undefined;
-  const attempt=(i:number)=>result[`repair-${i}`] as Attempt|undefined;
+  const attempt=(i:number)=>result[`repair-${i}`] as (Attempt&{selectedFindings?:Finding[]})|undefined;
   for(let i=1;i<=c.attempts;i++){
     tasks.push({id:`repair-${i}`,enabled:()=>validBaseline() && diagnosis().errors>0 && (i===1||verify(i-1)?.status==='REJECTED'),execute:async()=>{
       const feedback=JSON.stringify({failures:verify(i-1)?.reasons,issues:(verify(i-1)?.quality??intel().quality).issues?.slice(0,5)});
       const previous=await priorFindings();
-      const novel=diagnosis().findings.filter(f=>f.severity!=='warning'&&!previous.has(digest(f)));
+      const novel=diagnosis().findings.filter(f=>f.severity!=='warning'&&!previous.has(findingKey(f)));
       if(r.explorationBatch!==undefined&&!novel.length)return {status:'ALREADY_REVIEWED'};
-      const permitted=p.editable.filter(x=>intel().files.includes(x));
-      if(!permitted.length){await j.save(`repair-${i}`,'ESCALATED');return {status:'ESCALATED'};}
-      const findings=verify(i-1)?.findings.length?verify(i-1)!.findings:r.explorationBatch===undefined?diagnosis().findings:novel;
-      const proposal=await repair(root,target,intel().candidate,permitted,findings,feedback,r.created);
+      // Select one previously unattempted discrepancy in exploration mode.
+      // If our local repair budget cannot fit the request, continue measurements.
+      if(r.explorationBatch!==undefined){
+        if(!await canReserveRepair(repairLimit))return {status:'DEFERRED_BUDGET'};
+      }
+      const findings=verify(i-1)?.findings.length?verify(i-1)!.findings:r.explorationBatch===undefined?diagnosis().findings:novel.slice(0,1);
+      const mapped=probes.filter(probe=>findings.some(f=>findingProbe(f)===probe.name)).flatMap(probe=>probe.repairFiles??[]);
+      const permitted=p.editable.filter(x=>intel().files.includes(x)||mapped.includes(x));
+      if(!permitted.length){await j.save(`repair-${i}`,'ESCALATED');return {status:'ESCALATED',selectedFindings:findings};}
+      const proposal=await repair(root,target,intel().candidate,permitted,findings,feedback,r.created,r.id);
       if(proposal.status!=='PROPOSED') await j.save(`repair-${i}`,'ESCALATED');
-      return {...proposal,path:`artifacts/${proposal.id}/proposal`};
+      return {...proposal,selectedFindings:findings,path:`artifacts/${proposal.id}/proposal`};
     }});
     tasks.push({id:`verify-${i}`,enabled:()=>attempt(i)?.status==='PROPOSED',execute:async()=>{
       const patch=attempt(i)!;
@@ -109,11 +121,19 @@ export async function workflow(j:Journal,p:Operator,root:string){
       if(c.checks.includes('differential')) findings.push(...(await env.discover(path,base,probes)).findings);
       if(c.checks.includes('mutation')) findings.push(...(await mutation(path)).findings);
       const gate=await quality(sha,`nightguard/${r.id}-${i}`);
-      const reasons=findings.map(f=>`${f.title}: ${f.evidence}`);
+      const oldKeys=new Set(diagnosis().findings.map(findingKey));
+      const selectedKeys=new Set((patch.selectedFindings??[]).map(findingKey));
+      const selectedRemaining=findings.filter(f=>selectedKeys.has(findingKey(f)));
+      const introduced=findings.filter(f=>!oldKeys.has(findingKey(f)));
+      const remainingKnown=findings.filter(f=>oldKeys.has(findingKey(f))&&!selectedKeys.has(findingKey(f)));
+      const scoped=r.explorationBatch!==undefined&&selectedKeys.size>0;
+      const functionalFix=scoped&&checked.tests&&!selectedRemaining.length&&!introduced.length;
+      const reasons=(scoped?[...selectedRemaining,...introduced]:findings).map(f=>`${f.title}: ${f.evidence}`);
       if(gate.gate!=='OK') reasons.push(`SonarQube: ${gate.gate}`);
-      const status=findings.length||gate.gate==='ERROR'?'REJECTED':reasons.length?'ESCALATED':'VERIFIED';
+      if(scoped&&remainingKnown.length) reasons.push(`${remainingKnown.length} other known findings remain; not full release approval`);
+      const status=gate.gate==='ERROR'||(scoped?(!checked.tests||selectedRemaining.length||introduced.length):findings.length)?'REJECTED':reasons.length?'ESCALATED':'VERIFIED';
       if(status!=='VERIFIED') await j.save(`review-${i}`,status);
-      return {status,sha,quality:gate,reasons,findings,latencies:checked.latencies,tests:checked.tests};
+      return {status,sha,quality:gate,reasons,findings,functionalFix,remainingKnown:remainingKnown.length,latencies:checked.latencies,tests:checked.tests};
     }});
   }
   tasks.push({id:'decision',execute:async()=>{

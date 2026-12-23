@@ -16,6 +16,7 @@ export function quotaError(error:unknown,now=Date.now()){
     const r=JSON.parse(String(e.stdout));
     info+=' '+JSON.stringify([r.error,r.outcome,r.stop_reason,r.exit_classification,r.message,r.exit_code?r.final_text:null]);
   }catch{info+=' '+String(e.stdout??'').slice(-4000);}
+  if(/safety|policy violation|content flagged|authentication failed|unauthorized|forbidden/i.test(info))return;
   if(!/usage[_ -]limit|rate[_ -]limit|quota[_ -](exceeded|exhausted)|insufficient[_ -]quota|too many requests|out of credits|\b429\b|reached your .{0,30}limit/i.test(info))return;
   const epoch=info.match(/reset(?:s)?[_ -]?at["' :=]+(\d{10,13})\b/i)?.[1];
   const iso=info.match(/(?:reset(?:s)?[_ -]?at|retry[_ -]?at|try again at)["' :=]+(\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]\d\d:\d\d))/i)?.[1];

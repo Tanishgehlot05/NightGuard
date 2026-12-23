@@ -52,3 +52,21 @@ An operator can configure a bounded domain of pure function inputs under `probes
 Use `nightguard.exploration.example.yaml` as a **bundled local fixture** example, not a claim of unassisted discovery on a production project. With the approved target prepared and the worker compiled, `pnpm shift --explore` queues one batch only (policy hours must be zero); `pnpm shift --night --explore` queues a six-hour run only when the policy has enough approved distinct input windows. Both commands require the same explicit private operator configuration and the worker process. Do not run the latter until the operator approves launch. The first run pins the revisions for its subsequent windows.
 
 Recurring exploration preserves the configured repair-attempt limit and lets the existing repair logic consider newly observed error evidence. Previously attempted identical evidence in the same chain is not repaired again. A proposal stays local and is not published. Only an independently verified proposal with a matching passing SonarQube gate may be used as the next cycle's local candidate; the reference remains pinned and no branch is merged. Unit tests and the same comparison window independently verify it, and the SonarQube gate remains mandatory for verified status. Individual reports show actual input ranges and findings. A cumulative night-report.md under the first run ID records actual batch counts, proposals and gates; no findings is a valid outcome. The six-hour timer is not proof of six hours of active work, and running out of approved input windows is recorded as an escalation rather than silently wrapping around. The separate historical backlog and legacy periodic monitoring modes are unchanged. They cannot be combined with exploration.
+
+
+For libraries that take arrays or complex arguments, an operator may provide two pure adapter exports: one calls the function under test and returns a JSON scalar; the other computes an independent expected result for the same bounded input index. Configure `referenceName` (and optional `referenceFile`) in the probe. Exact equality is checked on their scalar outputs; the adapter must define an appropriate, documented tolerance for approximate arithmetic. A single pinned revision is allowed only with independent reference adapters. `repairFiles` may map a comparison to approved source files, intersected with the global `editable` scope. `issuesRepo` is optional and reads public open issue titles only, matching configured domains and prioritizing matching probes. It does not treat issue text as commands or claim the issues have all been reproduced. Any independent proposal verification and SonarQube result still govern release approval. A repair with other previously known failures remaining is not a full release pass.
+
+
+## Optional free-tier Gemini fallback
+
+NightGuard uses the authenticated ChatGPT/Tirion Luna Medium route by default. An opt-in Google fallback uses a separate Tirion `google` provider profile and a separately capped request budget. Confirm the Google API project is eligible for free-tier usage and is not a paid project before enabling it. Store the key with `tirion auth set google` via standard input; never put it in the repository or config. Verify the model with a minimal prompt first. Free-tier Gemini content may be used to improve Google's products; use it only for authorized non-sensitive source code.
+
+Set the following in the private .env, with the fallback limit chosen for the actual account quota:
+
+```dotenv
+NIGHTGUARD_GEMINI_FALLBACK=1
+NIGHTGUARD_GEMINI_MODEL=gemini-3.5-flash-lite
+NIGHTGUARD_GEMINI_REQUEST_LIMIT=12
+```
+
+A quota error holds the affected provider until its reported reset (or a conservative retry time when unavailable). A separate authorized provider can take the next eligible request while the first is held. The next request uses GPT again when its cooldown expires. The local request cap is not a billing cap; no billing change is made by NightGuard. Authentication errors, safety denials and general failures are not fallback triggers. Network failures use checkpointed network waiting. A repair retried on a fallback provider starts in a separate clean disposable worktree. The handover records routing decisions, model, token usage, and reported cooldowns.
