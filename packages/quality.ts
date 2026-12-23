@@ -1,6 +1,6 @@
 import {z} from 'zod';
 import {networkError} from './cooldown.js';
-import {exec} from './repository.js';
+import {exec,git} from './repository.js';
 import {resolve,isAbsolute} from 'node:path';
 import {readFile,stat} from 'node:fs/promises';
 export type Gate='OK'|'ERROR'|'WARN'|'NONE'|'STALE'|'UNAVAILABLE';
@@ -35,9 +35,9 @@ export function scanArguments(sha:string,project:string,organization:string,sour
   if(!valid(sources)||!valid(tests))throw Error('Invalid explicit scan paths');
   return ['-Dsonar.host.url=https://sonarcloud.io',`-Dsonar.projectKey=${project}`,`-Dsonar.organization=${organization}`,`-Dsonar.scm.revision=${sha}`,`-Dsonar.sources=${sources}`,`-Dsonar.tests=${tests}`,'-Dsonar.qualitygate.wait=true','-Dsonar.qualitygate.timeout=180'];
 }
-export async function scanQuality(sha:string,path:string):Promise<Quality>{
-  const project=process.env.TARGET_SONAR_PROJECT,organization=process.env.TARGET_SONAR_ORGANIZATION,scanner=process.env.TARGET_SONAR_SCANNER,token=process.env.SONAR_TOKEN;
-  if(!localScanEnabled()||!project||!organization||!scanner||!isAbsolute(scanner)||!token||project===process.env.SONAR_PROJECT_KEY||process.env.TARGET_SONAR_BRANCH!=='main')return {gate:'UNAVAILABLE'};
+export async function scanQuality(sha:string,path:string,root?:string):Promise<Quality>{
+  const project=process.env.TARGET_SONAR_PROJECT,organization=process.env.TARGET_SONAR_ORGANIZATION,scanner=process.env.TARGET_SONAR_SCANNER,token=process.env.SONAR_TOKEN,branch=process.env.TARGET_SONAR_BRANCH;
+  if(!localScanEnabled()||!project||!organization||!scanner||!isAbsolute(scanner)||!token||project===process.env.SONAR_PROJECT_KEY||!root||!branch||!/^[-\w.]+$/.test(branch))return {gate:'UNAVAILABLE'};
   try{
     // Refuse to scan another repository into the NightGuard project.
     const own=(await readFile(resolve('sonar-project.properties'),'utf8')).match(/^sonar\.projectKey=(.+)$/m)?.[1].trim();
@@ -45,15 +45,23 @@ export async function scanQuality(sha:string,path:string):Promise<Quality>{
     // Do not load configuration controlled by the target repository.
     if(await stat(resolve(path,'sonar-project.properties')).then(()=>true,()=>false))return {gate:'UNAVAILABLE'};
     const args=scanArguments(sha,project,organization,process.env.TARGET_SONAR_SOURCES??'',process.env.TARGET_SONAR_TESTS??'');
+    const branches=await fetch(`https://sonarcloud.io/api/project_branches/list?${new URLSearchParams({project})}`,{headers:{Authorization:`Bearer ${token}`},redirect:'error',signal:AbortSignal.timeout(10000)});
+    if(!branches.ok||!(await branches.json()).branches?.some((b:{name:string;isMain:boolean})=>b.isMain&&b.name===branch))return {gate:'UNAVAILABLE'};
+    // A real isolated git checkout is needed so the scanner does not apply the parent project's artifact exclusions.
+    const checkout=path+'-sonar-repo';
+    await git(root,'clone','--shared','--no-checkout','--',root,checkout);
+    await git(checkout,'checkout','-B',branch,sha);
+    if(await git(checkout,'rev-parse','HEAD')!==sha)return {gate:'UNAVAILABLE'};
+    if(await stat(resolve(checkout,'sonar-project.properties')).then(()=>true,()=>false))return {gate:'UNAVAILABLE'};
     const home=resolve('artifacts','sonar-cache');
     try{
-      await exec(scanner,args,{cwd:path,env:{PATH:process.env.PATH,HOME:process.env.HOME,SONAR_TOKEN:token,SONAR_USER_HOME:home},timeout:360000,maxBuffer:4000000});
+      await exec(scanner,args,{cwd:checkout,env:{PATH:process.env.PATH,HOME:process.env.HOME,SONAR_TOKEN:token,SONAR_USER_HOME:home},timeout:360000,maxBuffer:4000000});
     }catch(error){
       const wait=networkError(error);if(wait)throw wait;
       // Scanner returns nonzero when the actual gate fails; never turn another failure into success.
-      const failed=await quality(sha,'main',project);return failed.gate==='ERROR'?failed:{gate:'UNAVAILABLE'};
+      const failed=await quality(sha,branch,project);return failed.gate==='ERROR'?failed:{gate:'UNAVAILABLE'};
     }
-    return await quality(sha,'main',project);
+    return await quality(sha,branch,project);
   }catch(error){const wait=networkError(error);if(wait)throw wait;return {gate:'UNAVAILABLE'};}
 }
 export async function github(root:string,sha:string){

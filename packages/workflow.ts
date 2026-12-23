@@ -76,7 +76,7 @@ export async function workflow(j:Journal,p:Operator,root:string){
       const files=(await git(root,'diff','--no-ext-diff','--no-textconv','--name-only',stable,candidate,'--')).split('\n').filter(Boolean);
       let gate=await quality(candidate);
       if(localScanEnabled()&&['STALE','UNAVAILABLE','NONE'].includes(gate.gate)){
-        const scanPath=dir+'/quality-baseline';await snapshot(root,candidate,scanPath);gate=await scanQuality(candidate,scanPath);
+        const scanPath=dir+'/quality-baseline';await snapshot(root,candidate,scanPath);gate=await scanQuality(candidate,scanPath,root);
       }
       return {stable,candidate,files,count:files.length,caseName:r.historicalCase===undefined?undefined:p.history[r.historicalCase]?.name,quality:gate,github:await github(root,candidate)};
     }},
@@ -124,7 +124,7 @@ export async function workflow(j:Journal,p:Operator,root:string){
       const findings=[...checked.findings,...await compare(path),...latency(checked)];
       if(c.checks.includes('differential')) findings.push(...(await env.discover(path,base,probes)).findings);
       if(c.checks.includes('mutation')) findings.push(...(await mutation(path)).findings);
-      const gate=localScanEnabled()?await scanQuality(sha,path):await quality(sha,`nightguard/${r.id}-${i}`);
+      const gate=localScanEnabled()?await scanQuality(sha,path,root):await quality(sha,`nightguard/${r.id}-${i}`);
       const oldKeys=new Set(diagnosis().findings.map(findingKey));
       const selectedKeys=new Set((patch.selectedFindings??[]).map(findingKey));
       const selectedRemaining=findings.filter(f=>selectedKeys.has(findingKey(f)));
